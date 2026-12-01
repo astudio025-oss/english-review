@@ -338,6 +338,7 @@ function celebrate(o){
   </div>`;
   document.body.appendChild(ov);
   requestAnimationFrame(()=>ov.classList.add('on'));
+  playCelebrate(allDone);
   const close=()=>{ ov.remove(); };
   ov.querySelector('#rwOk').onclick=()=>{ close(); allDone ? (o.done?o.done():go({view:'home'})) : nextMission(); };
   if (o.again) ov.querySelector('#rwAgain').onclick=()=>{ close(); o.again(); };
@@ -345,6 +346,30 @@ function celebrate(o){
 }
 // 沒有完成畫面的練習（寫主題回答等）：第一次練習時提示蓋章
 function stampToast(){ markStudy(); save(); if (S.justStamped){ S.justStamped=false; save(); toast('✓ 今天的印章蓋好了！'); } }
+
+// ============ 音效（Web Audio 即時合成，不用音檔） ============
+let AC=null;
+function audio(){ try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){} return AC; }
+// iPhone 要在第一次觸碰時解鎖聲音
+['touchstart','pointerdown'].forEach(ev=>document.addEventListener(ev,()=>audio(),{once:true,passive:true}));
+function tone(ctx, f, t, dur, type, vol, f2){
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type||'triangle'; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.25,t+0.015); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function playCelebrate(big){
+  if (S.sound===false) return;
+  const ctx=audio(); if(!ctx) return;
+  const t=ctx.currentTime+0.45;               // 對準印章蓋下來的時間
+  tone(ctx,150,t,0.22,'sine',0.55,55);         // 蓋章「咚」
+  tone(ctx,90,t,0.12,'square',0.08,40);
+  const notes = big ? [523.25,659.25,783.99,1046.5,1318.5,1568] : [523.25,659.25,783.99,1046.5];
+  notes.forEach((f,i)=>tone(ctx,f,t+0.18+i*0.09,0.32,'triangle',0.22));          // 叮叮叮叮
+  const end=t+0.18+notes.length*0.09;
+  [2093,2637,3136].forEach((f,i)=>tone(ctx,f,end+0.05+i*0.06,0.25,'sine',0.07)); // 閃亮
+  if (big) [1046.5,1318.5,1568].forEach(f=>tone(ctx,f,end+0.3,0.7,'triangle',0.13)); // 全破和弦
+}
 
 // ============ 發音 ============
 let voices=[];
@@ -839,6 +864,7 @@ function viewSettings(){
       ${voices.map(v=>`<option value="${esc(v.voiceURI)}" ${S.voice===v.voiceURI?'selected':''}>${esc(v.name)}（${esc(v.lang)}）</option>`).join('')}
     </select>
     <button class="btn ghost block" style="margin-top:10px" onclick="speak('Hi there! Welcome to our store.')">試聽</button>
+    <label class="row" style="margin:14px 0 6px;gap:10px"><input type="checkbox" ${S.sound===false?'':'checked'} onchange="S.sound=this.checked;save();if(this.checked)playCelebrate(false)" style="width:20px;height:20px;accent-color:var(--t)"><span>完成練習時播放慶祝音效</span></label>
     <p class="muted">iPhone 想要更自然的聲音：設定 → 輔助使用 → 朗讀內容 → 聲音 → 英文，下載「Ava（加強版）」或 Siri 聲音，再回這裡選。</p>
   </div>
   <div class="card">

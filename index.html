@@ -702,7 +702,7 @@ function viewCards(){
   $app.innerHTML = `<div class="row" style="margin:2px 0 12px"><button class="back grow" style="text-align:left" onclick="go(C.back)">‹ 返回</button><span class="chip2">${C.i+1} / ${C.list.length}</span></div>
     <div class="progress"><i style="width:${C.i/C.list.length*100}%"></i></div>
     <div class="card fc" style="min-height:${done?200:180}px;padding:22px 18px 18px;margin-top:14px">${combo}
-      <div class="cap2">${esc(w.set)}</div>
+      ${done?`<div class="cap2">${esc(w.set)}</div>`:''}
       <div class="big" style="${w.en.length>26?'font-size:24px':''}">${done?`<span class="hl">${esc(w.en)}</span>`:esc(w.en)}</div>
       <div class="row" style="justify-content:center">${spkBtn(w.en)}${spkBtn(w.en,1)}</div>
       ${done&&w.note?`<div class="muted" style="color:var(--gold);margin-top:10px">${esc(w.note)}</div>`:''}

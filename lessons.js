@@ -205,6 +205,17 @@ window.LESSONS = [
     ["I like to wear ___. （我喜歡穿夾腳拖）", ["flip flops", "sneakers"], 0]
   ],
 
+  // 今天對孩子說：一天一句（週一到週日），配合這週主題
+  kidLines: [
+    ["Put on your coat. It's cold outside.", "穿上大衣，外面很冷。"],
+    ["Which one do you want to wear today?", "你今天想穿哪一件？"],
+    ["Let's try it on.", "我們來試穿看看。"],
+    ["Your shoelaces are untied. Let me tie them.", "你的鞋帶鬆了，我幫你綁。"],
+    ["Take off your shoes, please.", "請把鞋子脫掉。"],
+    ["Let's go shopping together!", "我們一起去逛街吧！"],
+    ["Time to put on your pajamas.", "該換睡衣囉。"]
+  ],
+
   // 主題練習：每課 3 題
   topics: [
     { q: "Where do you go shopping? Physical stores or online shops?", zh: "你都去哪裡買東西？實體店還是網購？",

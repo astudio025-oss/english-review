@@ -285,7 +285,8 @@ function markStudy(){
 }
 
 // 今日任務：字卡、會話、測驗各一次
-const MISSIONS = [['cards','字卡練習一輪'],['dialogue','聽完一段會話'],['quiz','做 1 次測驗']];
+const MIN_CARDS = 5;
+const MISSIONS = [['cards','字卡 5 張（每日最低標）'],['dialogue','聽完一段會話'],['quiz','做 1 次測驗']];
 function todayMissions(){ return (S.mission||{})[today()] || {}; }
 function doneMission(k){ S.mission = S.mission||{}; const t=today(); S.mission[t]=Object.assign({},S.mission[t],{[k]:true}); save(); }
 function missionCount(){ const m=todayMissions(); return MISSIONS.filter(x=>m[x[0]]).length; }
@@ -293,11 +294,18 @@ function curLesson(){ return allLessons()[0]; }
 function nextMission(){
   const m=todayMissions(), l=curLesson(); if(!l) return go({view:'home'});
   const k=(MISSIONS.find(x=>!m[x[0]])||[])[0];
-  if (k==='cards') return startCards(l.id);
+  if (k==='cards') return startCards(l.id, null, pickFive(l));
   if (k==='dialogue') return go({view:'lesson',id:l.id,tab:'dialogue'});
   if (k==='quiz') return go({view:'lesson',id:l.id,tab:'test'});
   go({view:'home'});
 }
+// 今天的 5 張：不熟的優先，其次沒練過的，再來其他
+function pickFive(l){
+  const ws=activeWords(l), lv=w=>(S.srs[w.id]||{}).lv||0;
+  const weak=shuffle(ws.filter(w=>lv(w)===1)), fresh=shuffle(ws.filter(w=>lv(w)===0)), rest=shuffle(ws.filter(w=>lv(w)>=2));
+  return weak.concat(fresh, rest).slice(0, MIN_CARDS);
+}
+function cardsToday(){ return (S.cardsDay||{})[today()]||0; }
 function stampDays(){ return Object.keys(S.log).filter(k=>S.log[k]>0).sort(); }
 function monthCount(y,m){ const pre=y+'-'+String(m).padStart(2,'0'); return stampDays().filter(d=>d.startsWith(pre)).length; }
 function curStreak(){ return (S.streak.last===today()||S.streak.last===yesterday()) ? S.streak.n : 0; }
@@ -452,6 +460,7 @@ function viewHome(){
     <div class="progress"><i style="width:${mc/MISSIONS.length*100}%"></i></div>
     <button class="btn block" onclick="nextMission()">${mc===0?'開始今天的任務 ▶':mc<MISSIONS.length?'繼續任務 ▶':'今天全破了！再練一輪 ▶'}</button>
   </div>
+  ${kidCard()}
   ${weekStrip()}
   ${due?`<div class="card row" onclick="go({view:'review'})" style="cursor:pointer"><div class="grow"><div class="cap2">Review</div><b>有 ${due} 個字句要複習</b></div><span class="muted">›</span></div>`:''}
   <h2 class="sec">LESSONS · 每週課程</h2>`;
@@ -469,6 +478,23 @@ function viewHome(){
   });
   $app.innerHTML = h;
 }
+
+// 今天對孩子說：每週課程裡 7 句，一天一句（稱呼存在手機裡，不寫進公開的網站程式）
+const KID_FALLBACK = [["Good morning! Did you sleep well?","早安！睡得好嗎？"],["Let's wash your hands.","我們來洗手。"],["Time to brush your teeth.","該刷牙囉。"],["Are you hungry?","你餓了嗎？"],["Let's clean up the toys.","我們來收玩具。"],["We're home!","我們到家了！"],["Time for bed. Good night!","該睡覺了，晚安！"]];
+function kidLine(){
+  const l=curLesson(), list=(l&&l.kidLines&&l.kidLines.length)?l.kidLines:KID_FALLBACK;
+  const dow=(new Date().getDay()+6)%7; return list[dow%list.length];
+}
+function kidCard(){
+  const x=kidLine(), name=S.kidName||'孩子', said=(S.kidSaid||{})[today()];
+  return `<div class="card" style="background:${said?'var(--gs)':'#fff'}">
+    <div class="row"><span class="cap2 grow">Today · 今天對${esc(name)}說</span>${S.kidName?'':`<button class="link" style="font-size:12px" onclick="setKidName()">設定稱呼</button>`}</div>
+    <div class="row" style="margin-top:6px;align-items:flex-start"><div class="grow"><div class="en" style="font-size:20px">${esc(x[0])}</div><div class="zh">${esc(x[1])}</div></div>${spkBtn(x[0])}${spkBtn(x[0],1)}</div>
+    <button class="btn ${said?'g':'ghost'} block" style="margin-top:12px" onclick="kidSaid()">${said?'✓ 今天說過了':'我說了！'}</button>
+  </div>`;
+}
+function kidSaid(){ S.kidSaid=S.kidSaid||{}; const t=today(); if(S.kidSaid[t]) return; S.kidSaid[t]=true; stampToast(); save(); toast('👍 今天的英文說出口了！'); render(); }
+function setKidName(){ const n=prompt('孩子的稱呼（只存在這支手機）', S.kidName||''); if(n!==null){ S.kidName=n.trim(); save(); render(); } }
 
 function weekStrip(){
   const d=new Date(); const dow=(d.getDay()+6)%7; d.setDate(d.getDate()-dow);
@@ -702,7 +728,7 @@ function viewCards(){
   if (C.i>=C.list.length){
     const right = C.right||0;
     $app.innerHTML = `<div class="card fc"><div class="big">完成 🎉</div></div>`;
-    celebrate({title:'字卡練完了！', mission:'cards', perfect: right===C.list.length,
+    celebrate({title:'字卡練完了！', mission: cardsToday()>=MIN_CARDS?'cards':null, perfect: right===C.list.length,
       rows:[['練習字卡',String(C.list.length)],['答對',String(right),true],['最長連對',C.best+(C.best>=3?' 🔥':'')]],
       again:()=>{C.i=0;C.combo=0;C.best=0;C.right=0;C.opts={};C.list=shuffle(C.list);render();}, done:()=>go(C.back)});
     return;
@@ -743,6 +769,8 @@ function pickCard(i){
   if (C.pick!=null) return;
   const w=C.list[C.i], ok=C.opts[C.i][i].zh===w.zh;
   C.pick=i; grade(w.id, ok?3:1);
+  S.cardsDay=S.cardsDay||{}; S.cardsDay[today()]=cardsToday()+1; save();
+  if (cardsToday()===MIN_CARDS && !todayMissions().cards){ doneMission('cards'); setTimeout(()=>toast('🎉 今天的最低標 5 張達成！'),400); }
   C.combo = ok ? C.combo+1 : 0; C.best=Math.max(C.best,C.combo); if(ok) C.right=(C.right||0)+1;
   render(); if (ok) speak(w.en);
 }
@@ -864,6 +892,8 @@ function viewSettings(){
       ${voices.map(v=>`<option value="${esc(v.voiceURI)}" ${S.voice===v.voiceURI?'selected':''}>${esc(v.name)}（${esc(v.lang)}）</option>`).join('')}
     </select>
     <button class="btn ghost block" style="margin-top:10px" onclick="speak('Hi there! Welcome to our store.')">試聽</button>
+    <label class="set">「今天對誰說」的稱呼（只存在這支手機）</label>
+    <input class="spell" value="${esc(S.kidName||'')}" placeholder="例如：寶貝" onchange="S.kidName=this.value.trim();save()">
     <label class="row" style="margin:14px 0 6px;gap:10px"><input type="checkbox" ${S.sound===false?'':'checked'} onchange="S.sound=this.checked;save();if(this.checked)playCelebrate(false)" style="width:20px;height:20px;accent-color:var(--t)"><span>完成練習時播放慶祝音效</span></label>
     <p class="muted">iPhone 想要更自然的聲音：設定 → 輔助使用 → 朗讀內容 → 聲音 → 英文，下載「Ava（加強版）」或 Siri 聲音，再回這裡選。</p>
   </div>

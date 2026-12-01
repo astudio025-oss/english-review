@@ -115,6 +115,10 @@ header.top .sub{font-size:14px;color:var(--sub)}
 .fc .big{font:700 34px/1.2 var(--serif);margin:8px 0 12px}
 .fc .hint{color:var(--sub);font-size:14px;margin-top:18px}
 .fc .ex{background:rgba(253,246,230,.92)}
+.optgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.optgrid .opt{margin:0;text-align:center;padding:14px 8px;min-height:58px;display:flex;align-items:center;justify-content:center;line-height:1.35}
+.optgrid .opt.ok::after{content:" ✓";margin-left:4px}
+#nextBtn{scroll-margin-bottom:calc(env(safe-area-inset-bottom) + 90px)}
 .fb{border-radius:14px;padding:11px 14px;font-weight:800;margin:2px 0 4px}
 .fb.ok{background:var(--gs);color:var(--g-ink)}
 .fb.bad{background:var(--ts);color:var(--t-ink)}
@@ -682,16 +686,22 @@ function viewCards(){
   // 四個中文選項：一個正確＋三個干擾（先從這輪字卡挑，不夠再從全部字句挑）
   C.opts = C.opts||{};
   if (!C.opts[C.i]){
-    let pool = C.list.filter(x=>x.zh!==w.zh);
-    if (pool.length<3) pool = pool.concat(allItems().filter(x=>x.zh!==w.zh && !pool.some(p=>p.zh===x.zh)));
-    const seen=new Set(); pool = shuffle(pool).filter(x=>!seen.has(x.zh)&&seen.add(x.zh)).slice(0,3);
+    const isSent = w.id.includes('|p|');
+    const L = getLesson(w.lesson);
+    let big = isSent ? allLessons().flatMap(lessonSentences) : allLessons().flatMap(lessonWords);
+    big = big.filter(x=>x.zh!==w.zh);
+    const same = shuffle(big.filter(x=>x.set===w.set && x.lesson===w.lesson));
+    const rest = shuffle(big.filter(x=>!(x.set===w.set && x.lesson===w.lesson)));
+    const seen=new Set([w.zh]); const pick=[];
+    for (const x of same.slice(0,2).concat(rest, same.slice(2))){ if(pick.length>=3) break; if(!seen.has(x.zh)){ seen.add(x.zh); pick.push(x); } }
+    let pool = pick;
     C.opts[C.i] = shuffle([w].concat(pool));
   }
   const opts = C.opts[C.i], done = C.pick!=null, ok = done && opts[C.pick].zh===w.zh;
   const combo = C.combo>=2 ? `<div class="combo">連對 ×${C.combo} 🔥</div>` : '';
   $app.innerHTML = `<div class="row" style="margin:2px 0 12px"><button class="back grow" style="text-align:left" onclick="go(C.back)">‹ 返回</button><span class="chip2">${C.i+1} / ${C.list.length}</span></div>
     <div class="progress"><i style="width:${C.i/C.list.length*100}%"></i></div>
-    <div class="card fc" style="min-height:${done?260:220}px">${combo}
+    <div class="card fc" style="min-height:${done?200:180}px;padding:22px 18px 18px;margin-top:14px">${combo}
       <div class="cap2">${esc(w.set)}</div>
       <div class="big" style="${w.en.length>26?'font-size:24px':''}">${done?`<span class="hl">${esc(w.en)}</span>`:esc(w.en)}</div>
       <div class="row" style="justify-content:center">${spkBtn(w.en)}${spkBtn(w.en,1)}</div>
@@ -699,8 +709,9 @@ function viewCards(){
       ${done&&w.exEn?`<div class="ex" style="text-align:left;width:100%;margin-top:12px"><div class="row"><div class="grow"><span class="en-s">${esc(w.exEn)}</span><div class="zh">${esc(w.exZh)}</div></div>${spkBtn(w.exEn)}${spkBtn(w.exEn,1)}</div></div>`:''}
     </div>
     ${done?`<div class="fb ${ok?'ok':'bad'}">${ok?'✓ 答對了！':'✗ 答錯了，正確答案是「'+esc(w.zh)+'」'}</div>`:'<div class="muted" style="margin:-2px 0 4px">選出正確的中文意思</div>'}
-    ${opts.map((o,i)=>`<button class="opt ${done?(o.zh===w.zh?'ok':(i===C.pick?'bad':'')):''}" onclick="pickCard(${i})">${esc(o.zh)}</button>`).join('')}
-    ${done?`<button class="btn block" style="margin-top:12px" onclick="nextCard()">${C.i+1<C.list.length?'下一張 ›':'看結果 ›'}</button>`:''}`;
+    <div class="optgrid">${opts.map((o,i)=>`<button class="opt ${done?(o.zh===w.zh?'ok':(i===C.pick?'bad':'')):''}" onclick="pickCard(${i})">${esc(o.zh)}</button>`).join('')}</div>
+    ${done?`<button class="btn block" id="nextBtn" style="margin-top:14px" onclick="nextCard()">${C.i+1<C.list.length?'下一張 ›':'看結果 ›'}</button>`:''}`;
+  if (done){ const nb=document.getElementById('nextBtn'); nb && setTimeout(()=>nb.scrollIntoView({block:'end',behavior:'smooth'}),50); }
   if (!done) speak(w.en);
 }
 function pickCard(i){

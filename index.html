@@ -134,6 +134,8 @@ header.top .sub{font-size:14px;color:var(--sub)}
 .tag.fam-h{color:var(--t-ink);border-color:var(--t)}
 .st.on.mk{font:900 14px -apple-system,"PingFang TC",sans-serif;box-shadow:inset 0 0 0 2px var(--c),inset 0 0 0 3.5px rgba(255,255,255,.85);outline:1.5px dashed var(--c);outline-offset:2px}
 .cal .st.on.mk{font-size:12px}
+.more{margin-top:8px;font-size:14px;line-height:1.55;color:#4b5a8f;text-align:left;width:100%}
+.more-l{display:inline-block;font-size:11px;font-weight:700;color:var(--i);background:var(--is);border-radius:4px;padding:0 6px;margin-right:6px;vertical-align:1px}
 .fb{border-radius:14px;padding:11px 14px;font-weight:800;margin:2px 0 4px}
 .fb.ok{background:var(--gs);color:var(--g-ink)}
 .fb.bad{background:var(--ts);color:var(--t-ink)}
@@ -257,7 +259,7 @@ function today(){ return ymd(new Date()); }
 function yesterday(){ const y=new Date(); y.setDate(y.getDate()-1); return ymd(y); }
 function lessonWords(l){
   const out=[];
-  (l.vocabSets||[]).forEach((set,si)=> set.words.forEach((w,wi)=> out.push({id:l.id+'|v|'+w[0], lesson:l.id, core:(l.core||[]).includes(w[0]), set:set.name, en:w[0], zh:w[1], exEn:w[2]||'', exZh:w[3]||'', note:w[4]||''})));
+  (l.vocabSets||[]).forEach((set,si)=> set.words.forEach((w,wi)=> out.push({id:l.id+'|v|'+w[0], lesson:l.id, core:(l.core||[]).includes(w[0]), set:set.name, en:w[0], zh:w[1], exEn:w[2]||'', exZh:w[3]||'', note:w[4]||'', more:(l.meanings||{})[w[0]]||''})));
   (S.custom[l.id]||[]).forEach((w,i)=> out.push({id:l.id+'|c|'+i, lesson:l.id, set:'我加的', en:w[0], zh:w[1], exEn:w[2]||'', exZh:w[3]||'', note:w[4]||''}));
   return out;
 }
@@ -646,6 +648,7 @@ function tabVocab(l){
         <div class="en"><span class="dot lv${lv}"></span>${circled.includes(w.en)?`<span class="hl">${esc(w.en)}</span>`:esc(w.en)}${(l.picked||[]).includes(w.en)?'<span class="tag">補選</span>':''}${mark(w.id)==='easy'?'<span class="tag fam-e">很熟</span>':mark(w.id)==='hard'?'<span class="tag fam-h">加強</span>':''}</div>
         <div class="zh">${esc(w.zh)}</div>
         ${w.note?`<div class="note">${esc(w.note)}</div>`:''}
+        ${w.more?`<div class="more"><span class="more-l">其他意思</span>${esc(w.more)}</div>`:''}
         ${w.exEn?`<div class="ex" ${R.showEx?'':'hidden'}><div class="row"><div class="grow"><span class="en-s">${esc(w.exEn)}</span><div class="zh">${esc(w.exZh)}</div></div>${spkBtn(w.exEn)}${spkBtn(w.exEn,1)}</div></div>`:''}
       </div></div>`;
   });
@@ -822,6 +825,7 @@ function viewCards(){
       <div class="big" style="${w.en.length>26?'font-size:24px':''}">${done?`<span class="hl">${esc(w.en)}</span>`:esc(w.en)}</div>
       <div class="row" style="justify-content:center">${spkBtn(w.en)}${spkBtn(w.en,1)}</div>
       ${done&&w.note?`<div class="muted" style="color:var(--gold);margin-top:10px">${esc(w.note)}</div>`:''}
+      ${done&&w.more?`<div class="more"><span class="more-l">其他意思</span>${esc(w.more)}</div>`:''}
       ${done&&w.exEn?`<div class="ex" style="text-align:left;width:100%;margin-top:12px"><div class="row"><div class="grow"><span class="en-s">${esc(w.exEn)}</span><div class="zh">${esc(w.exZh)}</div></div>${spkBtn(w.exEn)}${spkBtn(w.exEn,1)}</div></div>`:''}
     </div>
     ${done?`<div class="fb ${ok?'ok':'bad'}">${ok?'✓ 答對了！':'✗ 答錯了，正確答案是「'+esc(w.zh)+'」'}</div>`:'<div class="muted" style="margin:-2px 0 4px">選出正確的中文意思</div>'}

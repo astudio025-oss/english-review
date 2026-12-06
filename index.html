@@ -536,7 +536,7 @@ function viewHome(){
   $app.innerHTML = h;
 }
 
-// 今天對孩子說：每週課程裡 7 句，一天一句（稱呼存在手機裡，不寫進公開的網站程式）
+// 今天的口說練習：每週課程裡 7 句，一天一句
 const KID_FALLBACK = [["Good morning! Did you sleep well?","早安！睡得好嗎？"],["Let's wash your hands.","我們來洗手。"],["Time to brush your teeth.","該刷牙囉。"],["Are you hungry?","你餓了嗎？"],["Let's clean up the toys.","我們來收玩具。"],["We're home!","我們到家了！"],["Time for bed. Good night!","該睡覺了，晚安！"]];
 function makeupCard(){
   const k=missedDay(); if(!k) return '';
@@ -552,15 +552,14 @@ function kidLine(){
   const dow=(new Date().getDay()+6)%7; return list[dow%list.length];
 }
 function kidCard(){
-  const x=kidLine(), name=S.kidName||'孩子', said=(S.kidSaid||{})[today()];
+  const x=kidLine(), said=(S.kidSaid||{})[today()];
   return `<div class="card" style="background:${said?'var(--gs)':'#fff'}">
-    <div class="row"><span class="cap2 grow">Today · 今天對${esc(name)}說</span>${S.kidName?'':`<button class="link" style="font-size:12px" onclick="setKidName()">設定稱呼</button>`}</div>
+    <div class="row"><span class="cap2 grow">Speaking · 今天的口說練習</span></div>
     <div class="row" style="margin-top:6px;align-items:flex-start"><div class="grow"><div class="en" style="font-size:20px">${esc(x[0])}</div><div class="zh">${esc(x[1])}</div></div>${spkBtn(x[0])}${spkBtn(x[0],1)}</div>
     <button class="btn ${said?'g':'ghost'} block" style="margin-top:12px" onclick="kidSaid()">${said?'✓ 今天說過了':'我說了！'}</button>
   </div>`;
 }
-function kidSaid(){ S.kidSaid=S.kidSaid||{}; const t=today(); if(S.kidSaid[t]) return; S.kidSaid[t]=true; stampToast(); save(); toast('👍 今天的英文說出口了！'); render(); }
-function setKidName(){ const n=prompt('孩子的稱呼（只存在這支手機）', S.kidName||''); if(n!==null){ S.kidName=n.trim(); save(); render(); } }
+function kidSaid(){ S.kidSaid=S.kidSaid||{}; const t=today(); if(S.kidSaid[t]) return; S.kidSaid[t]=true; stampToast(); save(); toast('👍 今天的口說練習完成！'); render(); }
 
 function weekStrip(){
   const d=new Date(); const dow=(d.getDay()+6)%7; d.setDate(d.getDate()-dow);
@@ -958,8 +957,6 @@ function viewSettings(){
       ${voices.map(v=>`<option value="${esc(v.voiceURI)}" ${S.voice===v.voiceURI?'selected':''}>${esc(v.name)}（${esc(v.lang)}）</option>`).join('')}
     </select>
     <button class="btn ghost block" style="margin-top:10px" onclick="speak('Hi there! Welcome to our store.')">試聽</button>
-    <label class="set">「今天對誰說」的稱呼（只存在這支手機）</label>
-    <input class="spell" value="${esc(S.kidName||'')}" placeholder="例如：寶貝" onchange="S.kidName=this.value.trim();save()">
     <label class="row" style="margin:14px 0 6px;gap:10px"><input type="checkbox" ${S.sound===false?'':'checked'} onchange="S.sound=this.checked;save();if(this.checked)playCelebrate(false)" style="width:20px;height:20px;accent-color:var(--t)"><span>完成練習時播放慶祝音效</span></label>
     <p class="muted">iPhone 想要更自然的聲音：設定 → 輔助使用 → 朗讀內容 → 聲音 → 英文，下載「Ava（加強版）」或 Siri 聲音，再回這裡選。</p>
   </div>

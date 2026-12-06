@@ -132,6 +132,8 @@ header.top .sub{font-size:14px;color:var(--sub)}
 .seg button.on.hard{background:var(--t);color:#fff;font-weight:700}
 .tag.fam-e{color:var(--g-ink);border-color:var(--g)}
 .tag.fam-h{color:var(--t-ink);border-color:var(--t)}
+.st.on.mk{font:900 14px -apple-system,"PingFang TC",sans-serif;box-shadow:inset 0 0 0 2px var(--c),inset 0 0 0 3.5px rgba(255,255,255,.85);outline:1.5px dashed var(--c);outline-offset:2px}
+.cal .st.on.mk{font-size:12px}
 .fb{border-radius:14px;padding:11px 14px;font-weight:800;margin:2px 0 4px}
 .fb.ok{background:var(--gs);color:var(--g-ink)}
 .fb.bad{background:var(--ts);color:var(--t-ink)}
@@ -239,7 +241,9 @@ function load(){
   try { d = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){}
   return Object.assign({ srs:{}, answers:{}, custom:{}, rate:1, voice:'', more:{}, lessons:[], streak:{last:'',n:0}, log:{}, mission:{} }, d);
 }
-function migrate(){ if(S.rate===0.9) S.rate=1; if(!S.more) S.more={}; }
+function migrate(){ if(S.rate===0.9) S.rate=1; if(!S.more) S.more={};
+  if(!S.fix1203){ S.makeup=S.makeup||{}; if(!(S.log['2026-12-03']>0) && Object.keys(S.log).length){ S.log['2026-12-03']=1; S.makeup['2026-12-03']=true; } S.fix1203=true; save(); render(); }
+}
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 function allLessons(){
   const map = {};
@@ -347,7 +351,17 @@ function pickFive(l){
 function cardsToday(){ return (S.cardsDay||{})[today()]||0; }
 function stampDays(){ return Object.keys(S.log).filter(k=>S.log[k]>0).sort(); }
 function monthCount(y,m){ const pre=y+'-'+String(m).padStart(2,'0'); return stampDays().filter(d=>d.startsWith(pre)).length; }
-function curStreak(){ return (S.streak.last===today()||S.streak.last===yesterday()) ? S.streak.n : 0; }
+function curStreak(){ const d=new Date(); if(!(S.log[ymd(d)]>0)) d.setDate(d.getDate()-1); let n=0; while(S.log[ymd(d)]>0){ n++; d.setDate(d.getDate()-1); } return n; }
+// 補章：最近 7 天內漏掉的日子（從開始用 App 那天算起），最近的優先
+const MAKEUP_DAYS = 7;
+function missedDay(){
+  const days=stampDays(); if(!days.length) return null; const first=days[0];
+  const d=new Date(); for(let i=1;i<=MAKEUP_DAYS;i++){ d.setDate(d.getDate()-1); const k=ymd(d); if(k<first) break; if(!(S.log[k]>0)) return k; }
+  return null;
+}
+function md(k){ const [y,m,d]=k.split('-'); return `${+m}/${+d}`; }
+function wdName(k){ return '週'+'日一二三四五六'[new Date(k+'T00:00').getDay()]; }
+function doMakeup(k){ S.log[k]=1; S.makeup=S.makeup||{}; S.makeup[k]=true; save(); }
 function bestStreak(){
   let best=0, run=0, prev=null;
   stampDays().forEach(d=>{ const t=new Date(d+'T00:00'); run = (prev && (t-prev)/864e5===1) ? run+1 : 1; best=Math.max(best,run); prev=t; });
@@ -364,6 +378,8 @@ function celebrate(o){
   markStudy(); save();
   const now=new Date(), mc=monthCount(now.getFullYear(), now.getMonth()+1), total=stampDays().length;
   const fresh = S.justStamped; S.justStamped=false; save();
+  let madeUp=null;
+  if (o.mission==='quiz' && !fresh){ const k=missedDay(); if(k){ doMakeup(k); madeUp=k; } }
   const badge = BADGES.find(b=>b[0]===total);
   const mcnt = missionCount(), allDone = mcnt===MISSIONS.length;
   const ov=document.createElement('div'); ov.className='reward';
@@ -378,6 +394,7 @@ function celebrate(o){
       <div class="cap2" style="margin-bottom:6px">Today's record</div>
       ${(o.rows||[]).map(r=>`<div class="report"><span>${esc(r[0])}</span><span></span><span>${r[2]?`<span class="hl">${esc(r[1])}</span>`:esc(r[1])}</span></div>`).join('')}
       <div style="border-top:1px solid var(--rule);margin-top:8px;padding-top:10px;font-size:15px">${fresh?'今天的印章蓋好了 ✓':'今天已經蓋過章了 ✓'}　<b style="color:var(--t)">本月第 ${mc} 個</b></div>
+      ${madeUp?`<div style="margin-top:8px;font-weight:800;color:var(--g-ink)">🩹 多做的這次測驗，幫你補回 ${md(madeUp)}（${wdName(madeUp)}）的印章！</div>`:''}
       ${badge?`<div style="margin-top:8px;font-weight:700">🏅 解鎖新獎章：${badge[1]}</div>`:''}
     </div>
     <div class="btns" style="margin-top:6px">${o.again?`<button class="btn ghost" id="rwAgain">再一次</button>`:''}<button class="btn" id="rwOk">${allDone?'收下':'下一個任務 ▶'}</button></div>
@@ -499,6 +516,7 @@ function viewHome(){
     <div class="progress"><i style="width:${mc/MISSIONS.length*100}%"></i></div>
     <button class="btn block" onclick="nextMission()">${mc===0?'開始今天的任務 ▶':mc<MISSIONS.length?'繼續任務 ▶':'今天全破了！再練一輪 ▶'}</button>
   </div>
+  ${makeupCard()}
   ${kidCard()}
   ${weekStrip()}
   ${due?`<div class="card row" onclick="go({view:'review'})" style="cursor:pointer"><div class="grow"><div class="cap2">Review</div><b>有 ${due} 個字句要複習</b></div><span class="muted">›</span></div>`:''}
@@ -520,6 +538,15 @@ function viewHome(){
 
 // 今天對孩子說：每週課程裡 7 句，一天一句（稱呼存在手機裡，不寫進公開的網站程式）
 const KID_FALLBACK = [["Good morning! Did you sleep well?","早安！睡得好嗎？"],["Let's wash your hands.","我們來洗手。"],["Time to brush your teeth.","該刷牙囉。"],["Are you hungry?","你餓了嗎？"],["Let's clean up the toys.","我們來收玩具。"],["We're home!","我們到家了！"],["Time for bed. Good night!","該睡覺了，晚安！"]];
+function makeupCard(){
+  const k=missedDay(); if(!k) return '';
+  const doneToday=S.log[today()]>0, l=curLesson();
+  return `<div class="card" style="border-color:#bcd8c8;background:#f4faf6">
+    <div class="row"><span style="font-size:20px">🩹</span><div class="grow"><b>${md(k)}（${wdName(k)}）漏掉了也沒關係</b>
+    <div class="muted" style="font-size:13px">${doneToday?'今天已經蓋章了，再多做一次單字測驗就能補回那天的章。':'先完成今天的練習，再多做一次單字測驗，就能補回那天的章。'}</div></div></div>
+    ${doneToday&&l?`<button class="btn g block" style="margin-top:10px" onclick="go({view:'lesson',id:'${l.id}',tab:'test'})">去做測驗補章</button>`:''}
+  </div>`;
+}
 function kidLine(){
   const l=curLesson(), list=(l&&l.kidLines&&l.kidLines.length)?l.kidLines:KID_FALLBACK;
   const dow=(new Date().getDay()+6)%7; return list[dow%list.length];
@@ -539,7 +566,7 @@ function weekStrip(){
   const d=new Date(); const dow=(d.getDay()+6)%7; d.setDate(d.getDate()-dow);
   const names='一二三四五六日'; let h='';
   for(let i=0;i<7;i++){ const k=ymd(d); const on=S.log[k]>0, isT=k===today();
-    h+=`<div class="${isT?'is-today':''}"><span class="st ${on?'on '+stampColor(k):''} ${isT&&!on?'today':''}">${on?stampWord(k):(isT?'今':'')}</span>${names[i]}</div>`; d.setDate(d.getDate()+1); }
+    h+=`<div class="${isT?'is-today':''}"><span class="st ${on?'on '+stampColor(k):''} ${on&&(S.makeup||{})[k]?'mk':''} ${isT&&!on?'today':''}">${on?((S.makeup||{})[k]?'補':stampWord(k)):(isT?'今':'')}</span>${names[i]}</div>`; d.setDate(d.getDate()+1); }
   const doneToday = S.log[today()]>0;
   return `<div class="card" onclick="go({view:'stamps'})" style="cursor:pointer">
     <div class="row"><b class="grow">本週印章</b><span class="muted">${doneToday?'今天已蓋 ✓':'今天還沒蓋'} ›</span></div>
@@ -553,13 +580,13 @@ function viewStamps(){
   let cells=''; for(let i=0;i<lead;i++) cells+='<div></div>';
   for(let d=1; d<=days; d++){
     const k=y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'), on=S.log[k]>0, isT=k===today();
-    cells+= on ? `<div class="st on ${stampColor(k)}">${stampWord(k)}</div>` : `<div class="st ${isT?'today':''}">${d}</div>`;
+    cells+= on ? `<div class="st on ${stampColor(k)} ${(S.makeup||{})[k]?'mk':''}">${(S.makeup||{})[k]?'補':stampWord(k)}</div>` : `<div class="st ${isT?'today':''}">${d}</div>`;
   }
   const total=stampDays().length, mc=monthCount(y,m);
   const pm = m===1?{y:y-1,m:12}:{y,m:m-1}, nm = m===12?{y:y+1,m:1}:{y,m:m+1};
   const nextB = BADGES.find(b=>b[0]>total);
   $app.innerHTML = `<header class="top"><div class="cap2">My Stamps</div><h1>${m} 月<span class="hl t">印章卡</span></h1>
-    <div class="sub">有練習就蓋一個章，哪一種練習都算</div></header>
+    <div class="sub">有練習就蓋一個章，哪一種練習都算。漏掉的日子（7 天內），在之後某天多做一次單字測驗就能補回來。</div></header>
   <div class="stat" style="margin-bottom:6px">
     <div><b>${total}</b><span class="muted">總印章</span></div>
     <div><b>${curStreak()}</b><span class="muted">連續天數</span></div>

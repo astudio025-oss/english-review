@@ -119,6 +119,19 @@ header.top .sub{font-size:14px;color:var(--sub)}
 .optgrid .opt{margin:0;text-align:center;padding:14px 8px;min-height:58px;display:flex;align-items:center;justify-content:center;line-height:1.35}
 .optgrid .opt.ok::after{content:" ✓";margin-left:4px}
 #nextBtn{scroll-margin-bottom:calc(env(safe-area-inset-bottom) + 90px)}
+.sheet-bg{position:fixed;inset:0;z-index:25;background:rgba(43,39,34,.35);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:640px;max-height:88vh;display:flex;flex-direction:column;background:var(--paper);border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 16px);box-shadow:0 -8px 24px rgba(0,0,0,.12)}
+.fam-list{overflow:auto;flex:1;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:2px 12px}
+.fam-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.fam-row:last-child{border-bottom:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.seg button{padding:7px 9px;font-size:13px;color:var(--sub);background:#fff}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on.easy{background:var(--g);color:#fff;font-weight:700}
+.seg button.on.mid{background:var(--ys);color:var(--ink);font-weight:700}
+.seg button.on.hard{background:var(--t);color:#fff;font-weight:700}
+.tag.fam-e{color:var(--g-ink);border-color:var(--g)}
+.tag.fam-h{color:var(--t-ink);border-color:var(--t)}
 .fb{border-radius:14px;padding:11px 14px;font-weight:800;margin:2px 0 4px}
 .fb.ok{background:var(--gs);color:var(--g-ink)}
 .fb.bad{background:var(--ts);color:var(--t-ink)}
@@ -255,7 +268,26 @@ function activeWords(l){
   return core.concat(rest.slice(0, S.more[l.id]||0), custom);
 }
 function moreLeft(l){ return lessonWords(l).filter(w=>!w.core && w.set!=='我加的').length - (S.more[l.id]||0); }
-function addMore(id){ S.more[id]=(S.more[id]||0)+MORE_STEP; save(); toast('加了 '+MORE_STEP+' 個新單字'); render(); }
+function addMore(id){ openFamiliar(id, true); }
+function doAddMore(id){ S.more[id]=(S.more[id]||0)+MORE_STEP; save(); toast('加了 '+MORE_STEP+' 個新單字'); render(); }
+// 熟悉度視窗：加碼前先整理一次，也可以從單字頁隨時打開
+const FAM = [['easy','很熟','少出現'],['','普通',''],['hard','還不熟','多出現']];
+function mark(id){ return (S.mark||{})[id]||''; }
+function openFamiliar(id, thenAdd){
+  const l=getLesson(id), list=activeWords(l);
+  const ov=document.createElement('div'); ov.className='sheet-bg';
+  const draw=()=>{ ov.innerHTML=`<div class="sheet">
+    <div class="row" style="margin-bottom:4px"><b class="grow" style="font-size:18px">${thenAdd?'加碼前，先整理一下':'調整熟悉度'}</b><button class="link" id="fmClose">取消</button></div>
+    <div class="muted" style="margin-bottom:12px">很熟的字會很少出現；還不熟的字每天的 5 張都會優先出現。</div>
+    <div class="fam-list">${list.map(w=>`<div class="fam-row"><div class="grow"><div class="en" style="font-size:16px">${esc(w.en)}</div><div class="zh" style="font-size:13px">${esc(w.zh)}</div></div>
+      <div class="seg">${FAM.map(f=>`<button class="${mark(w.id)===f[0]?'on '+(f[0]||'mid'):''}" data-id="${esc(w.id)}" data-v="${f[0]}">${f[1]}</button>`).join('')}</div></div>`).join('')}</div>
+    <button class="btn block" id="fmOk" style="margin-top:14px">${thenAdd?'完成，加碼 '+Math.min(MORE_STEP,moreLeft(l))+' 個新字':'完成'}</button></div>`;
+    ov.querySelector('#fmClose').onclick=()=>ov.remove();
+    ov.querySelector('#fmOk').onclick=()=>{ ov.remove(); thenAdd?doAddMore(id):(toast('已更新熟悉度'),render()); };
+    ov.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ S.mark=S.mark||{}; if(b.dataset.v) S.mark[b.dataset.id]=b.dataset.v; else delete S.mark[b.dataset.id]; save(); const sc=ov.querySelector('.fam-list').scrollTop; draw(); ov.querySelector('.fam-list').scrollTop=sc; });
+  };
+  draw(); document.body.appendChild(ov);
+}
 function undoMore(id){ S.more[id]=Math.max(0,(S.more[id]||0)-MORE_STEP); save(); render(); }
 function lessonSentences(l){
   const out=[];
@@ -270,6 +302,8 @@ function grade(id, g){
   const cur = S.srs[id] || {lv:0, n:0};
   let days = GAP[g];
   if (g===3 && cur.lv===3) days = Math.min(30, Math.round((cur.gap||6)*2));
+  if (g===3 && mark(id)==='easy') days = Math.max(days, 21);
+  if (g>=2 && mark(id)==='hard') days = Math.min(days, 1);
   const due = new Date(); due.setHours(0,0,0,0); due.setDate(due.getDate()+days);
   S.srs[id] = {lv:g, n:(cur.n||0)+1, gap:days, due: due.getTime()};
   markStudy(); save();
@@ -302,8 +336,13 @@ function nextMission(){
 // 今天的 5 張：不熟的優先，其次沒練過的，再來其他
 function pickFive(l){
   const ws=activeWords(l), lv=w=>(S.srs[w.id]||{}).lv||0;
-  const weak=shuffle(ws.filter(w=>lv(w)===1)), fresh=shuffle(ws.filter(w=>lv(w)===0)), rest=shuffle(ws.filter(w=>lv(w)>=2));
-  return weak.concat(fresh, rest).slice(0, MIN_CARDS);
+  const easy=w=>mark(w.id)==='easy', hard=w=>mark(w.id)==='hard';
+  const hardL=shuffle(ws.filter(hard));
+  const pool=ws.filter(w=>!hard(w) && (!easy(w) || isDue(w.id)));
+  const weak=shuffle(pool.filter(w=>lv(w)===1)), fresh=shuffle(pool.filter(w=>lv(w)===0)), rest=shuffle(pool.filter(w=>lv(w)>=2));
+  let out=hardL.concat(weak, fresh, rest);
+  if (out.length<MIN_CARDS) out=out.concat(shuffle(ws.filter(w=>!out.includes(w))));   // 字太少時才補很熟的
+  return out.slice(0, MIN_CARDS);
 }
 function cardsToday(){ return (S.cardsDay||{})[today()]||0; }
 function stampDays(){ return Object.keys(S.log).filter(k=>S.log[k]>0).sort(); }
@@ -571,14 +610,14 @@ function tabVocab(l){
       </div>
       ${added?`<div style="text-align:right;margin-top:6px"><button class="link" onclick="undoMore('${l.id}')">收回加碼</button></div>`:''}
     </div>
-    <div class="row" style="margin:16px 0 6px"><span class="cap2 grow">Words · 單字</span><button class="link" onclick="toggleEx()">${R.showEx?'收起例句':'展開例句'}</button></div>
+    <div class="row" style="margin:16px 0 6px"><span class="cap2 grow">Words · 單字</span><button class="link" style="margin-right:14px" onclick="openFamiliar('${l.id}',false)">調整熟悉度</button><button class="link" onclick="toggleEx()">${R.showEx?'收起例句':'展開例句'}</button></div>
     <div class="card" style="padding:2px 16px">`;
   list.forEach(w=>{
     const lv = (S.srs[w.id]||{}).lv||0;
     h += `<div class="word">
       ${spkBtn(w.en)}
       <div class="grow" onclick="this.querySelector('.ex')&&this.querySelector('.ex').toggleAttribute('hidden')">
-        <div class="en"><span class="dot lv${lv}"></span>${circled.includes(w.en)?`<span class="hl">${esc(w.en)}</span>`:esc(w.en)}${(l.picked||[]).includes(w.en)?'<span class="tag">補選</span>':''}</div>
+        <div class="en"><span class="dot lv${lv}"></span>${circled.includes(w.en)?`<span class="hl">${esc(w.en)}</span>`:esc(w.en)}${(l.picked||[]).includes(w.en)?'<span class="tag">補選</span>':''}${mark(w.id)==='easy'?'<span class="tag fam-e">很熟</span>':mark(w.id)==='hard'?'<span class="tag fam-h">加強</span>':''}</div>
         <div class="zh">${esc(w.zh)}</div>
         ${w.note?`<div class="note">${esc(w.note)}</div>`:''}
         ${w.exEn?`<div class="ex" ${R.showEx?'':'hidden'}><div class="row"><div class="grow"><span class="en-s">${esc(w.exEn)}</span><div class="zh">${esc(w.exZh)}</div></div>${spkBtn(w.exEn)}${spkBtn(w.exEn,1)}</div></div>`:''}

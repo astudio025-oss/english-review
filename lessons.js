@@ -223,6 +223,20 @@ window.LESSONS = [
     ]}
   ],
 
+  // 延伸閱讀：講義上的對話文章（有空再看，不列入每天練習）
+  readings: [
+    { title: "Daily Conversation：Pam 的星期五", lines: [
+      ["Fabian", "Hey, Pam. So, it's Friday morning, last day before the weekend. What are you doing today?", "嘿，Pam。今天星期五早上，週末前的最後一天。你今天要做什麼？"],
+      ["Pam", "Well, I'm hungry, so I'm going to my favorite cafe to eat breakfast, then I'm going to work.", "嗯，我餓了，所以要去我最喜歡的咖啡店吃早餐，然後去上班。"],
+      ["Fabian", "How long are you working today?", "你今天要工作多久？"],
+      ["Pam", "For 5 hours - from ten in the morning until three this afternoon.", "五個小時，從早上十點到下午三點。"],
+      ["Fabian", "That's not bad. What are you doing for the rest of the day?", "還不錯。那你今天剩下的時間要做什麼？"],
+      ["Pam", "After work, I'm going shopping, then I'm making dinner with my friend Kurt. After dinner, we're going to watch a movie.", "下班後我要去逛街，然後跟朋友 Kurt 一起做晚餐。晚餐後我們要去看電影。"],
+      ["Fabian", "That sounds like fun. I am working all day today, but for tonight I'm going to the new club that's opening downtown. Do you want to come after the movie?", "聽起來很好玩。我今天整天都要工作，不過今晚我要去市中心新開的那家店。看完電影要不要一起來？"],
+      ["Pam", "Sure, that sounds like fun.", "好啊，聽起來很好玩。"]
+    ]}
+  ],
+
   // 講義填空（Part 5 對話＋頻率）
   cloze: [
     ["It's Friday morning, last day before the ___.", ["weekend", "weekday"], 0],

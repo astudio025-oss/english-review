@@ -625,11 +625,12 @@ function viewLesson(){
   const tw = l.title.split(' '), last = tw.pop();
   let h = `<header class="top"><button class="back" onclick="go({view:'home'})">‹ 課程</button>
     <h1 style="font-size:25px">${esc(tw.join(' '))} <span class="hl">${esc(last)}</span></h1><div class="sub">No. ${no} · ${esc(l.titleZh||'')}</div></header>
-  <div class="tabs">${TABS.map(([k,n])=>`<button class="tab ${R.tab===k?'on':''}" onclick="R.tab='${k}';render()">${n}</button>`).join('')}</div>`;
+  <div class="tabs">${TABS.map(([k,n])=>`<button class="tab ${R.tab===k||(R.tab==='read'&&k==='dialogue')?'on':''}" onclick="R.tab='${k}';render()">${n}</button>`).join('')}</div>`;
   if (R.tab==='vocab') h += tabVocab(l);
   if (R.tab==='pattern') h += tabPattern(l);
   if (R.tab==='dialogue') h += tabDialogue(l);
   if (R.tab==='phrase') h += tabPhrase(l);
+  if (R.tab==='read') h += tabRead(l);
   if (R.tab==='test') h += tabTest(l);
   $app.innerHTML = h;
 }
@@ -700,6 +701,32 @@ function tabPattern(l){
   return h;
 }
 
+// ---- 延伸閱讀（講義對話，不列入任務） ----
+function tabRead(l){
+  const rs=l.readings||[], ri=R.rd||0, r=rs[ri]; if(!r) return '';
+  const roles=[...new Set(r.lines.map(x=>x[0]))];
+  let h = `<button class="link" onclick="stopAll();R.tab='dialogue';render()">‹ 回會話情境</button>
+    <div class="cap2" style="margin-top:8px">Extra reading · 延伸閱讀</div>
+    <div class="serif" style="font-size:20px;font-weight:700;margin:2px 0 10px">${esc(r.title)}</div>
+    <div class="btns" style="margin-bottom:6px"><button class="btn i" onclick="readAll()">▶ 全部播放</button><button class="btn ghost" onclick="stopAll();R.zh=!R.zh;render()">${R.zh?'隱藏中文':'顯示中文'}</button></div>
+    <div class="script">`;
+  r.lines.forEach((x,i)=>{ h += `<div class="bubble ${x[0]===roles[1]?'r':''}" id="ln${i}" onclick="speak(${esc(JSON.stringify(x[1]))},{alt:${x[0]===roles[1]}})"><span class="who">${esc(x[0][0])}</span><div><span class="txt">${esc(x[1])}</span>${R.zh?`<div class="zh">${esc(x[2])}</div>`:''}</div></div>`; });
+  return h + `</div><div id="player" class="player" hidden></div>`;
+}
+async function readAll(){
+  const r=(getLesson(R.id).readings||[])[R.rd||0], roles=[...new Set(r.lines.map(x=>x[0]))];
+  stopPlay=true; speechSynthesis.cancel(); await new Promise(x=>setTimeout(x,50)); stopPlay=false; P.paused=false; P.n=r.lines.length;
+  for (let i=0;i<r.lines.length;i++){
+    if (stopPlay) break; P.i=i; drawPlayer(i,P.n);
+    document.querySelectorAll('.bubble').forEach(b=>b.classList.remove('playing'));
+    const el=document.getElementById('ln'+i); if(el){ el.classList.add('playing'); el.scrollIntoView({block:'center',behavior:'smooth'}); }
+    await speak(r.lines[i][1],{alt:r.lines[i][0]===roles[1]});
+    if (P.paused){ await new Promise(x=>P.wake=x); if(stopPlay) break; i--; continue; }
+    await new Promise(x=>setTimeout(x,350));
+  }
+  stopAll();
+}
+
 // ---- 片語 ----
 function tabPhrase(l){
   const list=lessonPhrases(l);
@@ -751,6 +778,7 @@ function tabDialogue(l){
     </div></div>`;
   });
   h += `</div><div id="rpNext"></div><div id="player" class="player" hidden></div>`;
+  if ((l.readings||[]).length) h += `<div class="card row" style="margin-top:20px;cursor:pointer" onclick="stopAll();R.tab='read';R.rd=0;render()"><span style="font-size:22px">📖</span><div class="grow"><div class="cap2">Extra reading · 延伸閱讀</div><b>講義上的對話文章（${l.readings.length} 篇）</b><div class="muted" style="font-size:13px">有空再看，不算每天的練習</div></div><span class="muted">›</span></div>`;
   return h;
 }
 // 播放器：暫停／繼續／停止

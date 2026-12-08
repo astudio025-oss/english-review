@@ -182,6 +182,7 @@ label.set{display:block;margin:10px 0 4px;font-size:14px;color:var(--sub)}
 select,input[type=range]{width:100%;accent-color:var(--t)}
 select{padding:10px;border-radius:12px;border:1px solid var(--line);background:#fff}
 .player{position:fixed;left:50%;transform:translateX(-50%);width:min(604px,calc(100% - 36px));bottom:calc(env(safe-area-inset-bottom) + 78px);display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #e6dcc8;border-radius:16px;padding:8px 8px 8px 16px;box-shadow:0 6px 18px rgba(120,90,50,.16);z-index:6}
+.player[hidden]{display:none}
 .player .btn{padding:8px 13px;font-size:14px}
 
 /* 印章 */
@@ -260,7 +261,8 @@ function yesterday(){ const y=new Date(); y.setDate(y.getDate()-1); return ymd(y
 function lessonWords(l){
   const out=[];
   (l.vocabSets||[]).forEach((set,si)=> set.words.forEach((w,wi)=> out.push({id:l.id+'|v|'+w[0], lesson:l.id, core:(l.core||[]).includes(w[0]), set:set.name, en:w[0], zh:w[1], exEn:w[2]||'', exZh:w[3]||'', note:w[4]||'', more:(l.meanings||{})[w[0]]||''})));
-  (S.custom[l.id]||[]).forEach((w,i)=> out.push({id:l.id+'|c|'+i, lesson:l.id, set:'我加的', en:w[0], zh:w[1], exEn:w[2]||'', exZh:w[3]||'', note:w[4]||''}));
+  (S.custom[l.id]||[]).forEach((w,i)=>{ if(out.some(o=>o.en.toLowerCase()===String(w[0]).toLowerCase())) return;
+    out.push({id:l.id+'|c|'+i, lesson:l.id, custom:true, set:'', en:w[0], zh:w[1], exEn:w[2]||'', exZh:w[3]||'', note:w[4]||'', more:(l.meanings||{})[w[0]]||''}); });
   return out;
 }
 const MORE_STEP = 5;
@@ -269,11 +271,12 @@ function activeWords(l){
   const all = lessonWords(l);
   if (!l.core || !l.core.length) return all;
   const core = l.core.map(en=>all.find(w=>w.en===en)).filter(Boolean);
-  const custom = all.filter(w=>w.set==='我加的');
-  const rest = all.filter(w=>!w.core && w.set!=='我加的');
+  const custom = all.filter(w=>w.custom);
+  const bf = l.bonusFirst||[], rk = w=>{ const i=bf.indexOf(w.en); return i<0?999:i; };
+  const rest = all.filter(w=>!w.core && !w.custom).map((w,i)=>[w,i]).sort((a,b)=>rk(a[0])-rk(b[0])||a[1]-b[1]).map(x=>x[0]);
   return core.concat(rest.slice(0, S.more[l.id]||0), custom);
 }
-function moreLeft(l){ return lessonWords(l).filter(w=>!w.core && w.set!=='我加的').length - (S.more[l.id]||0); }
+function moreLeft(l){ return lessonWords(l).filter(w=>!w.core && !w.custom).length - (S.more[l.id]||0); }
 function addMore(id){ openFamiliar(id, true); }
 function doAddMore(id){ S.more[id]=(S.more[id]||0)+MORE_STEP; save(); toast('加了 '+MORE_STEP+' 個新單字'); render(); }
 // 熟悉度視窗：加碼前先整理一次，也可以從單字頁隨時打開
@@ -326,7 +329,7 @@ function markStudy(){
 
 // 今日任務：字卡、會話、測驗各一次
 const MIN_CARDS = 5;
-const MISSIONS = [['cards','字卡 5 張（每日最低標）'],['dialogue','聽完一段會話'],['quiz','做 1 次測驗']];
+const MISSIONS = [['cards','字卡 5 張（每日最低標）'],['dialogue','練今天的會話情境'],['quiz','做 1 次測驗']];
 function todayMissions(){ return (S.mission||{})[today()] || {}; }
 function doneMission(k){ S.mission = S.mission||{}; const t=today(); S.mission[t]=Object.assign({},S.mission[t],{[k]:true}); save(); }
 function missionCount(){ const m=todayMissions(); return MISSIONS.filter(x=>m[x[0]]).length; }
@@ -335,7 +338,7 @@ function nextMission(){
   const m=todayMissions(), l=curLesson(); if(!l) return go({view:'home'});
   const k=(MISSIONS.find(x=>!m[x[0]])||[])[0];
   if (k==='cards') return startCards(l.id, null, pickFive(l));
-  if (k==='dialogue') return go({view:'lesson',id:l.id,tab:'dialogue'});
+  if (k==='dialogue') return go({view:'lesson',id:l.id,tab:'dialogue',d:dayScene(l)});
   if (k==='quiz') return go({view:'lesson',id:l.id,tab:'test'});
   go({view:'home'});
 }
@@ -350,6 +353,7 @@ function pickFive(l){
   if (out.length<MIN_CARDS) out=out.concat(shuffle(ws.filter(w=>!out.includes(w))));   // 字太少時才補很熟的
   return out.slice(0, MIN_CARDS);
 }
+function dayScene(l){ const n=(l.dialogues||[]).length||1; return ((new Date().getDay()+6)%7)%n; }
 function cardsToday(){ return (S.cardsDay||{})[today()]||0; }
 function stampDays(){ return Object.keys(S.log).filter(k=>S.log[k]>0).sort(); }
 function monthCount(y,m){ const pre=y+'-'+String(m).padStart(2,'0'); return stampDays().filter(d=>d.startsWith(pre)).length; }
@@ -683,10 +687,10 @@ function tabPattern(l){
 // ---- 會話 ----
 let stopPlay=false;
 function tabDialogue(l){
-  const di = R.d ?? 0, d = l.dialogues[di];
+  const di = R.d ?? dayScene(l), d = l.dialogues[di];
   const roles = [...new Set(d.lines.map(x=>x[0]))];
   const me = R.me; // 角色扮演時我扮演的角色
-  let h = `<div class="chips">${l.dialogues.map((x,i)=>`<button class="chip ${i===di?'on':''}" onclick="stopAll();R.d=${i};R.me=null;render()">${esc(x.title.split('：')[0])}</button>`).join('')}</div>
+  let h = `<div class="chips">${l.dialogues.map((x,i)=>`<button class="chip ${i===di?'on':''}" onclick="stopAll();R.d=${i};R.me=null;render()">${esc(x.title.split('：')[0])}${i===dayScene(l)?' ★':''}</button>`).join('')}</div>
   <div class="cap2">Conversation ${di+1}</div>
   <div class="serif" style="font-size:20px;font-weight:700;margin:2px 0 10px">${esc(d.title.split('：')[1]||d.title)}</div>
   <div style="margin-bottom:6px">
@@ -722,7 +726,7 @@ function pausePlay(){ P.paused=true; P.cut=true; speechSynthesis.cancel(); drawP
 function resumePlay(){ P.paused=false; drawPlayer(P.i,P.n); if(P.wake){ const w=P.wake; P.wake=null; w(); } }
 function stopAll(){ stopPlay=true; P.paused=false; speechSynthesis.cancel(); if(P.wake){const w=P.wake;P.wake=null;w();} drawPlayer(null); document.querySelectorAll('.bubble').forEach(b=>b.classList.remove('playing')); }
 async function playAll(){
-  const l=getLesson(R.id), d=l.dialogues[R.d??0], roles=[...new Set(d.lines.map(x=>x[0]))];
+  const l=getLesson(R.id), d=l.dialogues[R.d??dayScene(getLesson(R.id))], roles=[...new Set(d.lines.map(x=>x[0]))];
   stopPlay=true; speechSynthesis.cancel(); if(P.wake){const w=P.wake;P.wake=null;w();}
   await new Promise(r=>setTimeout(r,50));
   stopPlay=false; P.paused=false; P.n=d.lines.length;
@@ -748,7 +752,7 @@ async function playAll(){
   }
   const done = !stopPlay;
   stopAll(); stopPlay = !done;
-  if (done){ const d0=getLesson(R.id).dialogues[R.d??0]; celebrate({title:'會話練完了！', mission:'dialogue', rows:[['會話',d0.title.split('：')[0]],['句數',String(d0.lines.length)],['角色扮演',R.me?`你演 ${R.me}`:'沒有']], again:()=>playAll()}); }
+  if (done){ const d0=getLesson(R.id).dialogues[R.d??dayScene(getLesson(R.id))]; celebrate({title:'會話練完了！', mission:'dialogue', rows:[['會話',d0.title.split('：')[0]],['句數',String(d0.lines.length)],['角色扮演',R.me?`你演 ${R.me}`:'沒有']], again:()=>playAll()}); }
 }
 
 // ---- 主題練習 ----
@@ -821,7 +825,7 @@ function viewCards(){
   $app.innerHTML = `<div class="row" style="margin:2px 0 12px"><button class="back grow" style="text-align:left" onclick="go(C.back)">‹ 返回</button><span class="chip2">${C.i+1} / ${C.list.length}</span></div>
     <div class="progress"><i style="width:${C.i/C.list.length*100}%"></i></div>
     <div class="card fc" style="min-height:${done?200:180}px;padding:22px 18px 18px;margin-top:14px">${combo}
-      ${done?`<div class="cap2">${esc(w.set)}</div>`:''}
+      ${done&&w.set?`<div class="cap2">${esc(w.set)}</div>`:''}
       <div class="big" style="${w.en.length>26?'font-size:24px':''}">${done?`<span class="hl">${esc(w.en)}</span>`:esc(w.en)}</div>
       <div class="row" style="justify-content:center">${spkBtn(w.en)}${spkBtn(w.en,1)}</div>
       ${done&&w.note?`<div class="muted" style="color:var(--gold);margin-top:10px">${esc(w.note)}</div>`:''}

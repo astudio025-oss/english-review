@@ -2,6 +2,233 @@
 // 單字格式：[英文, 中文, 例句英文, 例句中文, 備註(可省略)]
 window.LESSONS = [
 {
+  id: "2026-12-08",
+  date: "2026-12-08",
+  title: "Daily Routine",
+  titleZh: "日常作息（A1-W5）",
+  icon: "⏰",
+
+  vocabSets: [
+    { name: "娛樂・影音", words: [
+      ["binge-watch", "追劇（一次看很多集）", "I like to binge-watch TV series on weekends.", "我週末喜歡追劇。", "binge (v./n.) 一次做很多"],
+      ["TV series", "影集", "I'm watching a Korean TV series now.", "我現在在看一部韓國影集。"],
+      ["reality show", "實境秀", "Do you like to watch reality shows?", "你喜歡看實境秀嗎？", "reality 唸 [rɪˈæləti]"],
+      ["variety show", "綜藝節目", "Variety shows make me laugh.", "綜藝節目讓我很開心。", "variety 唸 [vəˈraɪəti]"],
+      ["action movie", "動作片", "My son loves action movies.", "我兒子很愛動作片。"],
+      ["horror movie", "恐怖片", "I don't watch horror movies at night.", "我晚上不看恐怖片。"],
+      ["romantic movie", "愛情片", "Romantic movies are good for a rainy day.", "下雨天很適合看愛情片。"],
+      ["soap opera", "八點檔（連續劇）", "My mom watches soap operas every night.", "我媽每天晚上看八點檔。"],
+      ["Taiwanese drama", "台劇", "This Taiwanese drama is very popular.", "這部台劇很紅。"],
+      ["unboxing video", "開箱影片", "I watch unboxing videos before I buy something.", "我買東西前會看開箱影片。"],
+      ["tutorial", "教學影片", "I learned this recipe from a YouTube tutorial.", "我從 YouTube 教學影片學會這道菜。"],
+      ["mukbang", "吃播", "Mukbang videos make me hungry.", "吃播影片讓我肚子餓。", "源自韓文"],
+      ["prequel", "前傳", "The prequel is better than the first movie.", "前傳比第一集好看。"],
+      ["sequel", "續集", "When is the sequel coming out?", "續集什麼時候上映？"],
+      ["entertainment", "娛樂", "What's your favorite entertainment?", "你最喜歡的娛樂是什麼？"],
+      ["subscribe", "訂閱", "I don't subscribe to any apps.", "我沒有訂閱任何 App。"],
+      ["premium", "付費進階版", "Is the premium version worth it?", "付費進階版值得嗎？"]
+    ]},
+    { name: "手機・網路", words: [
+      ["scroll my phone", "滑手機", "I scroll my phone before bed.", "我睡前會滑手機。", "scroll (v.) 捲動"],
+      ["browse social media", "瀏覽社群媒體", "I browse social media on the MRT.", "我在捷運上瀏覽社群媒體。", "browse (v.) 隨意瀏覽"],
+      ["social media", "社群媒體", "I post my illustrations on social media.", "我把插畫發在社群媒體上。"]
+    ]},
+    { name: "作息・睡眠", words: [
+      ["get up", "起床", "I usually get up at 8 on weekdays.", "我平日通常八點起床。"],
+      ["go to bed", "上床睡覺", "I go to bed at midnight.", "我半夜十二點睡覺。"],
+      ["stay up late", "熬夜", "I usually stay up late to finish my work.", "我常常熬夜把工作做完。"],
+      ["toss and turn", "翻來覆去睡不著", "I tossed and turned all night.", "我整晚翻來覆去睡不著。"],
+      ["early bird", "早起的人", "I'm not an early bird.", "我不是早起的人。"],
+      ["night owl", "夜貓子", "I'm a night owl. I work best at night.", "我是夜貓子，晚上效率最好。"],
+      ["snooze", "（鬧鐘）貪睡、再睡一下", "I always hit snooze three times.", "我總是按三次貪睡。", "snooze mode 貪睡模式"],
+      ["white noise", "白噪音", "White noise helps me fall asleep.", "白噪音幫助我入睡。"]
+    ]},
+    { name: "飲食", words: [
+      ["eat out", "外食、出去吃", "We eat out on Fridays.", "我們星期五出去吃。"],
+      ["congee", "粥", "I usually eat congee for breakfast.", "我早餐通常吃粥。", "稀飯、廣式粥都可以"],
+      ["porridge", "燕麥粥", "Porridge is warm and healthy.", "燕麥粥溫暖又健康。"],
+      ["skip breakfast", "不吃早餐", "I usually skip breakfast when I'm busy.", "忙的時候我常常不吃早餐。", "skip (v.) 跳過"],
+      ["food delivery", "外送", "I use food delivery when I'm tired.", "累的時候我叫外送。"],
+      ["prepare meals", "準備三餐", "I prepare meals for my son every day.", "我每天幫兒子準備三餐。"]
+    ]},
+    { name: "休閒・活動", words: [
+      ["hang out", "出去玩、一起混", "Let's hang out this weekend.", "這週末一起出去玩吧。"],
+      ["chill out", "放鬆、耍廢", "I just want to chill out at home.", "我只想在家耍廢。"],
+      ["space out", "放空", "I sometimes space out on the bus.", "我有時候在公車上放空。"],
+      ["outdoor activities", "戶外活動", "I like outdoor activities like hiking.", "我喜歡健行這類戶外活動。"],
+      ["indoor activities", "室內活動", "On rainy days, we do indoor activities.", "下雨天我們做室內活動。"],
+      ["go hiking", "去健行", "I go hiking once a month.", "我一個月去健行一次。"],
+      ["go camping", "去露營", "We went camping last summer.", "我們去年夏天去露營。"],
+      ["do yoga", "做瑜伽", "I do yoga twice a week.", "我一週做兩次瑜伽。"],
+      ["do meditation", "打坐、冥想", "I do meditation before bed.", "我睡前會冥想。"],
+      ["traveling solo", "一個人旅行", "Have you ever tried traveling solo?", "你試過一個人旅行嗎？"],
+      ["heritage", "（文化）遺產", "I love visiting historical heritage sites.", "我很喜歡參觀歷史古蹟。", "historical (adj.) 歷史的"]
+    ]},
+    { name: "邀約・回應", words: [
+      ["Count me in.", "算我一份。", "A movie tonight? Count me in!", "今晚看電影？算我一份！"],
+      ["I'm in.", "我加入。", "Hiking on Sunday? I'm in.", "星期天健行？我參加。"],
+      ["I'll pass.", "我就不了。", "Thank you, but I'll pass.", "謝謝，不過我就不去了。"],
+      ["What a pity!", "真可惜！", "You can't come? What a pity!", "你不能來？真可惜！"],
+      ["What a bummer!", "真掃興！", "It's raining again. What a bummer!", "又下雨了，真掃興！"],
+      ["downtown", "市中心", "There's a new club downtown.", "市中心開了一家新的店。"]
+    ]},
+    { name: "其他補充", words: [
+      ["immune system", "免疫系統", "Sleep is good for your immune system.", "睡眠對免疫系統很好。"],
+      ["immunity", "免疫力", "Kids need good immunity in winter.", "小孩冬天需要好的免疫力。"],
+      ["feel touched", "覺得感動", "I felt touched by the movie.", "這部電影讓我很感動。", "也說 feel moved"],
+      ["textbook", "教科書", "This is a textbook example.", "這是教科書等級的例子。"]
+    ]}
+  ],
+
+  // 主練 8 個：講義上紅筆圈的字裡，最常用在日常會話的 8 個
+  core: ["binge-watch", "scroll my phone", "reality show", "hang out", "chill out", "toss and turn", "eat out", "traveling solo"],
+  // 其他圈起來的字：加碼時最先出現
+  bonusFirst: ["browse social media", "TV series", "action movie", "horror movie", "outdoor activities", "congee", "unboxing video", "premium", "heritage"],
+
+  meanings: {
+    "binge-watch": "binge (n./v.) 一次做太多 → binge eating 暴飲暴食",
+    "TV series": "series (n.) 一系列 → a series of events 一連串的事件",
+    "reality show": "reality (n.) 現實 → in reality 實際上",
+    "variety show": "variety (n.) 多樣性 → a variety of food 各式各樣的食物",
+    "action movie": "action (n.) 行動 → Take action! 採取行動！",
+    "horror movie": "horror (n.) 恐懼、驚駭 → to my horror 讓我嚇壞的是",
+    "soap opera": "soap (n.) 肥皂；opera (n.) 歌劇",
+    "tutorial": "(n.) 個別指導課（大學）",
+    "sequel": "(n.) 後續、結果 → the sequel to the story 故事的後續",
+    "entertainment": "entertain (v.) 招待、娛樂 → entertain guests 招待客人",
+    "subscribe": "subscribe to an idea 贊同某個想法",
+    "premium": "(n.) 保險費；(adj.) 高級的 → premium coffee 高級咖啡",
+    "scroll my phone": "scroll (n.) 卷軸 → an ancient scroll 古代卷軸",
+    "browse social media": "browse (v.) 隨意翻看、逛逛 → I'm just browsing. 我只是看看。",
+    "social media": "media (n.) 媒體（medium 的複數）",
+    "get up": "get up to … 做（壞事）→ What are you getting up to? 你在搞什麼？",
+    "stay up late": "stay (v.) 停留、住宿 → stay at a hotel 住飯店",
+    "early bird": "The early bird catches the worm. 早起的鳥兒有蟲吃。",
+    "night owl": "owl (n.) 貓頭鷹",
+    "snooze": "(v.) 打盹 → snooze on the sofa 在沙發上打盹",
+    "eat out": "eat out of one's hand 對某人言聽計從",
+    "skip breakfast": "skip (v.) 蹦跳、翹（課） → skip class 翹課",
+    "food delivery": "delivery (n.) 送貨、分娩 → delivery room 產房",
+    "prepare meals": "prepare (v.) 準備 → prepare for a test 準備考試",
+    "hang out": "hang (v.) 掛 → hang up the phone 掛電話",
+    "chill out": "chill (n.) 寒意；(v.) 冷藏 → chill the wine 把酒冰起來",
+    "space out": "space (n.) 空間、太空 → outer space 外太空",
+    "go camping": "camp (n.) 營地、陣營",
+    "traveling solo": "solo (n.) 獨唱、獨奏 → a guitar solo 吉他獨奏",
+    "heritage": "(n.) 傳統、傳承 → cultural heritage 文化傳承",
+    "Count me in.": "count (v.) 數數、算數、重要 → Every vote counts. 每一票都重要。",
+    "I'll pass.": "pass (v.) 經過、通過、傳遞 → pass the salt 把鹽遞過來",
+    "What a pity!": "pity (n.) 同情 → I feel pity for him. 我同情他。",
+    "What a bummer!": "bummer (n.) 掃興的事（口語）",
+    "downtown": "(adv.) 往市中心 → go downtown 去市區",
+    "feel touched": "touch (v.) 觸摸、聯絡 → keep in touch 保持聯絡",
+    "textbook": "(adj.) 典型的、標準的 → a textbook case 典型案例"
+  },
+
+  // 句型：3 組
+  patterns: [
+    { en: "What time do you usually ___?", zh: "你通常幾點＿？",
+      ex: [["What time do you usually get up on weekdays?", "你平日通常幾點起床？"], ["I usually get up at 8 a.m. on weekdays.", "我平日通常早上八點起床。"]] },
+    { en: "How often do you ___?", zh: "你多久＿一次？", note: "回答：once a week／twice a month／It depends on my mood.",
+      ex: [["How often do you go hiking?", "你多久去健行一次？"], ["Once a month. It depends on my mood.", "一個月一次，看我心情。"]] },
+    { en: "Would you like to ___ with me?", zh: "你想跟我一起＿嗎？", note: "答應：Sure, count me in.／拒絕：Thank you, but I'll pass.",
+      ex: [["Would you like to watch a movie with me this weekend?", "這週末想跟我一起看電影嗎？"], ["Sure, count me in!", "好啊，算我一份！"]] }
+  ],
+
+  // 會話情境：用這週主題的問答組成，每天練一段（不是講義上的對話文章）
+  dialogues: [
+    { title: "情境 1：聊作息", lines: [
+      ["A", "What time do you usually get up on weekdays?", "你平日通常幾點起床？"],
+      ["B", "I usually get up at 8 a.m. What about you?", "我通常早上八點起床。你呢？"],
+      ["A", "I get up at 6. I'm an early bird.", "我六點起床，我是早起的人。"],
+      ["B", "Wow. I'm a night owl. I usually stay up late.", "哇，我是夜貓子，我常常熬夜。"],
+      ["A", "What time do you go to bed?", "你幾點睡覺？"],
+      ["B", "Around one. Sometimes I toss and turn all night.", "大概一點。有時候我整晚翻來覆去睡不著。"],
+      ["A", "Have you tried white noise? It helps me fall asleep.", "你試過白噪音嗎？它幫助我入睡。"],
+      ["B", "Not yet. I'll try it tonight.", "還沒，我今晚試試看。"]
+    ]},
+    { title: "情境 2：早餐吃什麼", lines: [
+      ["A", "What do you usually eat for breakfast?", "你早餐通常吃什麼？"],
+      ["B", "I usually eat eggs and drink milk.", "我通常吃蛋、喝牛奶。"],
+      ["A", "Do you ever skip breakfast?", "你會不吃早餐嗎？"],
+      ["B", "Sometimes, when I'm busy. But on weekends I eat congee.", "忙的時候會。不過週末我會吃粥。"],
+      ["A", "Do you cook, or do you eat out?", "你自己煮，還是外食？"],
+      ["B", "I prepare meals for my son, but I eat out on Fridays.", "我會幫兒子準備三餐，但星期五我們出去吃。"],
+      ["A", "Do you use food delivery?", "你會叫外送嗎？"],
+      ["B", "Only when I'm really tired.", "只有很累的時候。"]
+    ]},
+    { title: "情境 3：聊娛樂喜好", lines: [
+      ["A", "What is your favorite entertainment?", "你最喜歡的娛樂是什麼？"],
+      ["B", "I like to binge-watch TV series.", "我喜歡追劇。"],
+      ["A", "Are you into reality shows?", "你喜歡實境秀嗎？"],
+      ["B", "Not really. I'm more into Korean dramas.", "不太喜歡，我比較喜歡韓劇。"],
+      ["A", "Do you like horror movies?", "你喜歡恐怖片嗎？"],
+      ["B", "No way! I like action movies.", "才不要！我喜歡動作片。"],
+      ["A", "What do you do before bed?", "你睡前都做什麼？"],
+      ["B", "I scroll my phone and watch unboxing videos.", "我會滑手機、看開箱影片。"]
+    ]},
+    { title: "情境 4：多久一次", lines: [
+      ["A", "How often do you exercise?", "你多久運動一次？"],
+      ["B", "I do yoga twice a week.", "我一週做兩次瑜伽。"],
+      ["A", "How often do you go hiking?", "你多久去健行一次？"],
+      ["B", "Once a month. It depends on my mood.", "一個月一次，看我心情。"],
+      ["A", "What do you usually do on weekends?", "你週末通常做什麼？"],
+      ["B", "I hang out with friends or just chill out at home.", "我會跟朋友出去，或在家耍廢。"],
+      ["A", "Have you ever tried traveling solo?", "你試過一個人旅行嗎？"],
+      ["B", "Yes, once. I visited some historical heritage sites.", "有，一次。我去參觀了一些歷史古蹟。"]
+    ]},
+    { title: "情境 5：邀請朋友", lines: [
+      ["A", "Would you like to watch a movie with me this weekend?", "這週末想跟我一起看電影嗎？"],
+      ["B", "Sure, count me in! What movie?", "好啊，算我一份！看什麼片？"],
+      ["A", "The new action movie. It's a sequel.", "新的動作片，是續集。"],
+      ["B", "Sounds fun. Would you like to eat dinner first?", "聽起來很好玩。要不要先吃晚餐？"],
+      ["A", "Good idea. There's a new restaurant downtown.", "好主意，市中心有一家新餐廳。"],
+      ["B", "Great. Would you like to go hiking on Sunday, too?", "太好了。星期天也想去健行嗎？"],
+      ["A", "Thank you, but I'll pass. I need to rest.", "謝謝，不過我就不了，我需要休息。"],
+      ["B", "What a pity! Maybe next time.", "真可惜！下次吧。"]
+    ]}
+  ],
+
+  // 講義填空（Part 5 對話＋頻率）
+  cloze: [
+    ["It's Friday morning, last day before the ___.", ["weekend", "weekday"], 0],
+    ["I'm going to my ___ cafe to eat breakfast.", ["favorite", "famous"], 0],
+    ["How long are you ___ today?", ["working", "walking"], 0],
+    ["For 5 hours, from ten in the morning ___ three.", ["until", "since"], 0],
+    ["What are you doing for the ___ of the day?", ["rest", "best"], 0],
+    ["After dinner, we're going to watch a ___.", ["movie", "moving"], 0],
+    ["Sure, that sounds like ___.", ["fun", "funny"], 0],
+    ["I do it ___ on my mood.", ["depending", "deciding"], 0],
+    ["I go hiking ___ a week.", ["once", "one"], 0],
+    ["Thank you, but I'll ___.", ["pass", "past"], 0]
+  ],
+
+  // 今天的口說練習：一天一句（週一到週日）
+  kidLines: [
+    ["I usually get up at 8 on weekdays.", "我平日通常八點起床。"],
+    ["I'm a night owl, so I often stay up late.", "我是夜貓子，所以常常熬夜。"],
+    ["I usually eat congee for breakfast.", "我早餐通常吃粥。"],
+    ["I like to binge-watch TV series on weekends.", "我週末喜歡追劇。"],
+    ["I go hiking once a month. It depends on my mood.", "我一個月健行一次，看我心情。"],
+    ["Would you like to hang out this weekend?", "這週末想一起出去玩嗎？"],
+    ["I just want to chill out at home today.", "我今天只想在家耍廢。"]
+  ],
+
+  // 主題練習：3 題
+  topics: [
+    { q: "What time do you usually get up on weekdays and weekends?", zh: "你平日和週末通常幾點起床？",
+      sample: ["I usually get up at 8 on weekdays and 10 on weekends. I'm not an early bird.", "我平日通常八點起床，週末十點。我不是早起的人。"],
+      words: ["get up", "early bird", "night owl", "stay up late"] },
+    { q: "What do you usually do in your free time?", zh: "你空閒時通常做什麼？",
+      sample: ["I like to binge-watch TV series, or I hang out with friends. Sometimes I just chill out at home.", "我喜歡追劇，或跟朋友出去。有時候我就在家耍廢。"],
+      words: ["binge-watch", "hang out", "chill out", "scroll my phone"] },
+    { q: "Have you ever tried traveling solo?", zh: "你試過一個人旅行嗎？",
+      sample: ["Not yet, but I want to try. I'd like to visit some historical heritage sites.", "還沒，但我想試試。我想去參觀一些歷史古蹟。"],
+      words: ["traveling solo", "heritage", "outdoor activities"] }
+  ]
+},
+
+{
   id: "2026-12-01",
   date: "2026-12-01",
   title: "Let's Go Shopping",

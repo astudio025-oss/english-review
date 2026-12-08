@@ -136,6 +136,20 @@ header.top .sub{font-size:14px;color:var(--sub)}
 .cal .st.on.mk{font-size:12px}
 .more{margin-top:8px;font-size:14px;line-height:1.55;color:#4b5a8f;text-align:left;width:100%}
 .more-l{display:inline-block;font-size:11px;font-weight:700;color:var(--i);background:var(--is);border-radius:4px;padding:0 6px;margin-right:6px;vertical-align:1px}
+.pat-card .slot{display:inline-block;min-width:44px;border-bottom:2px solid var(--y);color:var(--y);text-align:center}
+.drill{margin:10px 0 12px;background:#fdf6e6;border-radius:12px;padding:6px 10px}
+.drill .row{padding:7px 0;align-items:flex-start}
+.drill .dl-a{border-top:1px dashed #ecdcb8}
+.drill .en-s{font-size:17px;line-height:1.4}
+.qa{width:22px;height:22px;border-radius:50%;background:var(--ts);color:var(--t-ink);font:800 11px -apple-system,sans-serif;display:flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+.qa.a{background:var(--is);color:var(--i)}
+.fills{display:flex;flex-wrap:wrap;gap:7px}
+.fill{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:7px 11px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 0 #ece3d2;font-size:14px;line-height:1.25}
+.fill small{font-size:12px;color:var(--sub);margin-top:2px}
+.fill.seen{border-color:#bcd8c8}
+.fill.seen span::after{content:" ✓";color:var(--g-ink);font-weight:800}
+.fill.on{background:var(--y);border-color:var(--y-d);box-shadow:0 2px 0 var(--y-d)}
+.fill.on small{color:#6e5320}
 .fb{border-radius:14px;padding:11px 14px;font-weight:800;margin:2px 0 4px}
 .fb.ok{background:var(--gs);color:var(--g-ink)}
 .fb.bad{background:var(--ts);color:var(--t-ink)}
@@ -300,8 +314,15 @@ function openFamiliar(id, thenAdd){
 function undoMore(id){ S.more[id]=Math.max(0,(S.more[id]||0)-MORE_STEP); save(); render(); }
 function lessonSentences(l){
   const out=[];
-  (l.patterns||[]).forEach((p,pi)=> p.ex.forEach((e,ei)=> out.push({id:l.id+'|p|'+pi+'|'+ei, lesson:l.id, set:'句型', en:e[0], zh:e[1], exEn:'', exZh:'', note:p.en})));
+  (l.patterns||[]).forEach((p,pi)=> (p.fills||[]).forEach((f,fi)=>{ const x=fillSent(p,f), qs=p.q.includes('___');
+    out.push({id:l.id+'|p|'+pi+'|'+fi, lesson:l.id, set:'句型・'+(p.name||''), en: qs?x.qEn:x.aEn, zh: qs?x.qZh:x.aZh, exEn: qs?x.aEn:x.qEn, exZh: qs?x.aZh:x.qZh, note:''}); }));
   return out;
+}
+// 替換練習：把替換詞填進問句／答句
+function fillSent(p,f){
+  const qEn=p.q.replace('___',f[0]), qZh=(p.qzh||'').replace('＿',f[1]);
+  const aEn=f[2]||(p.a?p.a.replace('___',f[0]):''), aZh=f[3]||(p.azh?p.azh.replace('＿',f[1]):'');
+  return {qEn,qZh,aEn,aZh};
 }
 function lessonPhrases(l){ return (l.phrases||[]).map(w=>({id:l.id+'|ph|'+w[0], lesson:l.id, set:'片語', en:w[0], zh:w[1], exEn:w[2]||'', exZh:w[3]||'', note:w[4]||'', more:(l.meanings||{})[w[0]]||''})); }
 // 每天抽 3 組句型（照日期輪流，整課每組都會輪到）
@@ -681,23 +702,39 @@ function addWord(id){
   (S.custom[id]=S.custom[id]||[]).push([en,zh,ex,'']); save(); render(); toast('已加入');
 }
 
-function patCard(p){
-  return `<div class="card">
-      <div class="pat">${esc(p.en)}</div><div class="zh">${esc(p.zh)}</div>
-      ${p.note?`<div class="muted" style="margin-top:4px;color:var(--gold)">${esc(p.note)}</div>`:''}
-      ${p.ex.map(e=>`<div class="ex row"><div class="grow"><span class="en-s">${esc(e[0])}</span><div class="zh">${esc(e[1])}</div></div>${spkBtn(e[0])}${spkBtn(e[0],1)}</div>`).join('')}
-    </div>`;
+function hlFill(frame, fill){ if(!frame.includes('___')) return esc(frame); const [x,y]=frame.split('___'); return esc(x)+'<span class="hl">'+esc(fill)+'</span>'+esc(y); }
+function patCard(l, pi){
+  const p=l.patterns[pi], key=l.id+'|'+pi, fi=(R.sel||{})[key]??0, f=p.fills[fi], x=fillSent(p,f);
+  const seen=S.patSeen||{}, done=p.fills.filter((_,i)=>seen[key+'|'+i]).length;
+  const aHl = f[2] ? esc(x.aEn) : (p.a ? hlFill(p.a, f[0]) : '');
+  return `<div class="card pat-card" id="pc-${pi}">
+    <div class="row"><span class="cap2 grow">${esc(p.name||'句型')}</span><span class="muted" style="font-size:12px">已練 ${done} / ${p.fills.length}</span></div>
+    <div class="pat" style="margin-top:2px">${esc(p.q).replace('___','<span class="slot">＿＿</span>')}</div>
+    <div class="drill">
+      <div class="row dl-q"><span class="qa">Q</span><div class="grow"><div class="en-s">${hlFill(p.q, f[0])}</div><div class="zh">${esc(x.qZh)}</div></div>${spkBtn(x.qEn)}</div>
+      ${x.aEn?`<div class="row dl-a"><span class="qa a">A</span><div class="grow"><div class="en-s">${aHl}</div><div class="zh">${esc(x.aZh)}</div></div>${spkBtn(x.aEn)}${spkBtn(x.aEn,1)}</div>`:''}
+    </div>
+    <div class="fills">${p.fills.map((g,i)=>`<button class="fill ${i===fi?'on':''} ${seen[key+'|'+i]?'seen':''}" onclick="pickFill('${l.id}',${pi},${i})"><span>${esc(g[0])}</span><small>${esc(g[1])}</small></button>`).join('')}</div>
+    <div class="muted" style="font-size:12px;margin-top:8px">點下面的詞，句子會換掉並唸出來</div>
+  </div>`;
+}
+async function pickFill(lid, pi, fi){
+  const l=getLesson(lid), key=lid+'|'+pi; R.sel=R.sel||{}; R.sel[key]=fi;
+  S.patSeen=S.patSeen||{}; S.patSeen[key+'|'+fi]=true; save();
+  const el=document.getElementById('pc-'+pi); if(el) el.outerHTML=patCard(l,pi);
+  const x=fillSent(l.patterns[pi], l.patterns[pi].fills[fi]);
+  await speak(x.qEn); if(x.aEn && (R.sel||{})[key]===fi){ await new Promise(r=>setTimeout(r,250)); speak(x.aEn,{queue:true,alt:true}); }
 }
 function tabPattern(l){
   const idx=dayPatternIdx(l), all=l.patterns||[];
   let h = `<div class="card hero" style="margin-top:4px">
       <div class="row"><b class="grow" style="font-size:17px">今天的 3 組句型</b><span class="chip2">共 ${all.length} 組</span></div>
-      <div class="muted" style="margin:2px 0 12px">每天自動換 3 組，整課的句型都會輪到。</div>
+      <div class="muted" style="margin:2px 0 12px">每天自動換 3 組。點每組下面的詞，就能替換成不同的句子並聽發音。</div>
       <button class="btn block" onclick="startCards('${l.id}','pattern')">句子練習（${todaySentences(l).length} 句）</button>
     </div>`;
-  idx.forEach(i=> h += patCard(all[i]));
-  const rest = all.map((p,i)=>[p,i]).filter(x=>!idx.includes(x[1]));
-  if (rest.length) h += `<details style="margin-top:18px"><summary class="cap2" style="padding:6px 0">All patterns · 其他句型（${rest.length} 組）</summary><div style="margin-top:10px">${rest.map(x=>patCard(x[0])).join('')}</div></details>`;
+  idx.forEach(i=> h += patCard(l,i));
+  const rest = all.map((p,i)=>i).filter(i=>!idx.includes(i));
+  if (rest.length) h += `<details style="margin-top:18px"><summary class="cap2" style="padding:6px 0">All patterns · 其他句型（${rest.length} 組）</summary><div style="margin-top:10px">${rest.map(i=>patCard(l,i)).join('')}</div></details>`;
   return h;
 }
 

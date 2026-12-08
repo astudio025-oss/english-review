@@ -125,34 +125,25 @@ window.LESSONS = [
     "textbook": "(adj.) 典型的、標準的 → a textbook case 典型案例"
   },
 
-  // 句型：整課的句型都放進來（可替換提問詞），App 每天抽 3 組練習
+  // 句型（替換練習）：每組一個問句＋一個答句，fills 是可以點的替換詞
+  // fill 格式：[英文, 中文, 自訂答句英文(可省), 自訂答句中文(可省)]；句子裡的 ___ / ＿ 會換成替換詞
   patterns: [
-    { en: "What time do you usually ___?", zh: "你通常幾點＿？",
-      ex: [["What time do you usually get up on weekdays?", "你平日通常幾點起床？"], ["I usually get up at 8 a.m. on weekdays.", "我平日通常早上八點起床。"], ["What time do you usually go to bed?", "你通常幾點睡覺？"], ["I usually go to bed at midnight.", "我通常半夜十二點睡。"]] },
-    { en: "What time do you ___ on weekends?", zh: "你週末幾點＿？",
-      ex: [["What time do you get up on weekends?", "你週末幾點起床？"], ["I usually get up at 10 on weekends.", "我週末通常十點起床。"], ["What time do you pick up your son?", "你幾點接兒子？"], ["I pick him up at 4 p.m.", "我下午四點接他。"]] },
-    { en: "Do you usually ___?", zh: "你通常會＿嗎？", note: "回答：Yes, I do. ／ No, I don't.",
-      ex: [["Do you usually stay up late?", "你通常會熬夜嗎？"], ["Yes, I do. I usually stay up late.", "會，我常常熬夜。"], ["No, I don't. I go to bed early.", "不會，我很早睡。"], ["Do you usually eat breakfast?", "你通常會吃早餐嗎？"]] },
-    { en: "What do you usually ___?", zh: "你通常＿什麼？",
-      ex: [["What do you usually eat for breakfast?", "你早餐通常吃什麼？"], ["I usually eat eggs and drink milk.", "我通常吃蛋、喝牛奶。"], ["What do you usually do on weekends?", "你週末通常做什麼？"], ["I usually hang out with friends or chill out at home.", "我通常跟朋友出去，或在家耍廢。"]] },
-    { en: "Do you like ___ing?", zh: "你喜歡＿嗎？",
-      ex: [["Do you like watching horror movies?", "你喜歡看恐怖片嗎？"], ["No, I don't. I like action movies.", "不喜歡，我喜歡動作片。"], ["Do you like going hiking?", "你喜歡健行嗎？"], ["Yes, I love it!", "喜歡，我超愛！"]] },
-    { en: "Are you into + 名詞 / V-ing?", zh: "你對＿有興趣嗎？／你喜歡＿嗎？",
-      ex: [["Are you into reality shows?", "你喜歡實境秀嗎？"], ["Not really. I'm more into Korean dramas.", "不太喜歡，我比較喜歡韓劇。"], ["Are you into cooking?", "你喜歡做菜嗎？"], ["Yes, I'm really into it.", "喜歡，我很熱衷。"]] },
-    { en: "What is your favorite ___?", zh: "你最喜歡的＿是什麼？",
-      ex: [["What is your favorite entertainment?", "你最喜歡的娛樂是什麼？"], ["I like to binge-watch TV series.", "我喜歡追劇。"], ["What is your favorite TV series?", "你最喜歡哪部影集？"], ["My favorite is a Korean drama.", "我最喜歡一部韓劇。"]] },
-    { en: "What kind of ___ do you like?", zh: "你喜歡哪一種＿？",
-      ex: [["What kind of shows do you like to watch?", "你喜歡看哪種節目？"], ["I like to watch variety shows.", "我喜歡看綜藝節目。"], ["What kind of music do you like?", "你喜歡哪種音樂？"], ["I like to listen to K-pop music.", "我喜歡聽韓國流行歌。"]] },
-    { en: "How often do you ___?", zh: "你多久＿一次？", note: "回答：once a week／twice a month／It depends on my mood.",
-      ex: [["How often do you go hiking?", "你多久去健行一次？"], ["Once a month. It depends on my mood.", "一個月一次，看我心情。"], ["How often do you eat out?", "你多久外食一次？"], ["About twice a week.", "大概一週兩次。"]] },
-    { en: "How many times a week do you ___?", zh: "你一週＿幾次？",
-      ex: [["How many times a week do you exercise?", "你一週運動幾次？"], ["I do yoga three times a week.", "我一週做三次瑜伽。"], ["How many times a week do you cook?", "你一週煮幾次飯？"], ["I cook almost every day.", "我幾乎每天煮。"]] },
-    { en: "Have you ever heard of + 名詞?", zh: "你聽過＿嗎？", note: "回答：Yes, I have. ／ No, I haven't.",
-      ex: [["Have you ever heard of mukbang?", "你聽過吃播嗎？"], ["Yes, I have. They make me hungry.", "聽過，看了會餓。"], ["Have you ever heard of white noise?", "你聽過白噪音嗎？"], ["No, I haven't. What is it?", "沒聽過，那是什麼？"]] },
-    { en: "Have you ever tried / watched + 名詞?", zh: "你試過／看過＿嗎？",
-      ex: [["Have you ever tried traveling solo?", "你試過一個人旅行嗎？"], ["Not yet, but I want to try.", "還沒，但我想試試。"], ["Have you ever watched this TV series?", "你看過這部影集嗎？"], ["Yes, I binge-watched it last weekend.", "看過，我上週末一口氣追完。"]] },
-    { en: "Would you like to ___ with me?", zh: "你想跟我一起＿嗎？", note: "答應：Sure, count me in.／拒絕：Thank you, but I'll pass.",
-      ex: [["Would you like to watch a movie with me this weekend?", "這週末想跟我一起看電影嗎？"], ["Sure, count me in!", "好啊，算我一份！"], ["Would you like to go hiking with me on Sunday?", "星期天想跟我去健行嗎？"], ["Thank you, but I'll pass.", "謝謝，不過我就不了。"]] }
+    { name: "喜好", q: "What is your favorite entertainment?", qzh: "你最喜歡的娛樂是什麼？", a: "I like to ___.", azh: "我喜歡＿。",
+      fills: [["binge-watch TV series", "追劇"], ["watch variety shows", "看綜藝節目"], ["watch reality shows", "看實境秀"], ["watch Taiwanese dramas", "看台劇"], ["watch YouTube videos", "看 YouTube 影片"], ["watch unboxing videos", "看開箱影片"], ["listen to K-pop music", "聽韓國流行歌"], ["scroll my phone", "滑手機"]] },
+    { name: "喜歡看哪種", q: "Do you like to watch ___?", qzh: "你喜歡看＿嗎？", a: "Yes, I love ___!", azh: "喜歡，我超愛＿！",
+      fills: [["action movies", "動作片"], ["romantic movies", "愛情片"], ["horror movies", "恐怖片", "No way! They're too scary.", "才不要！太可怕了。"], ["soap operas", "八點檔", "Not really. My mom does.", "不太喜歡，我媽喜歡。"], ["mukbang videos", "吃播影片"], ["music shows", "音樂節目"]] },
+    { name: "幾點", q: "What time do you usually ___?", qzh: "你通常幾點＿？", a: "",
+      fills: [["get up on weekdays", "平日起床", "I usually get up at 8 a.m.", "我通常早上八點起床。"], ["get up on weekends", "週末起床", "I usually get up at 10 a.m.", "我通常早上十點起床。"], ["go to bed", "睡覺", "I usually go to bed at midnight.", "我通常半夜十二點睡。"], ["eat breakfast", "吃早餐", "I usually eat breakfast at 8:30.", "我通常八點半吃早餐。"], ["drop off your son", "送兒子", "I drop him off at kindergarten at 9.", "我九點送他去幼稚園。"], ["pick up your son", "接兒子", "I pick him up at 4 p.m.", "我下午四點接他。"], ["drink coffee", "喝咖啡", "I usually drink coffee at 10.", "我通常十點喝咖啡。"]] },
+    { name: "多常", q: "How often do you ___?", qzh: "你多久＿一次？", a: "",
+      fills: [["get up early", "早起", "Seldom. I'm a night owl.", "很少，我是夜貓子。"], ["drink coffee", "喝咖啡", "Every day.", "每天。"], ["exercise", "運動", "Twice a week.", "一週兩次。"], ["watch movies", "看電影", "Once a month.", "一個月一次。"], ["eat out", "外食", "Three times a week.", "一週三次。"], ["go hiking", "去健行", "Once every two months.", "兩個月一次。"], ["do yoga", "做瑜伽", "It depends on my mood.", "看我心情。"], ["binge-watch TV series", "追劇", "Almost every weekend.", "幾乎每個週末。"]] },
+    { name: "一週幾次", q: "How many times a week do you ___?", qzh: "你一週＿幾次？", a: "",
+      fills: [["exercise", "運動", "Twice a week.", "一週兩次。"], ["cook", "煮飯", "Almost every day.", "幾乎每天。"], ["drink coffee", "喝咖啡", "Five times a week.", "一週五次。"], ["eat breakfast", "吃早餐", "Three or four times a week.", "一週三、四次。"], ["do some reading", "閱讀", "Once a week.", "一週一次。"], ["space out", "放空", "Every day!", "每天！"], ["eat out", "外食", "It depends on my time.", "看我的時間。"]] },
+    { name: "平常做什麼", q: "What do you usually ___?", qzh: "你通常＿做什麼？", a: "",
+      fills: [["do on weekends", "週末", "I usually hang out with friends.", "我通常跟朋友出去。"], ["do after work", "下班後", "I usually chill out at home.", "我通常在家耍廢。"], ["do before bed", "睡前", "I usually scroll my phone.", "我通常滑手機。"], ["eat for breakfast", "早餐吃", "I usually eat congee.", "我通常吃粥。"], ["do on rainy days", "下雨天", "I usually do indoor activities.", "我通常做室內活動。"], ["do on the MRT", "搭捷運時", "I usually browse social media.", "我通常瀏覽社群媒體。"]] },
+    { name: "邀請", q: "Would you like to ___ with me?", qzh: "你想跟我一起＿嗎？", a: "",
+      fills: [["watch a movie", "看電影", "Sure, count me in!", "好啊，算我一份！"], ["practice English", "練英文", "I'm in!", "我加入！"], ["go hiking this weekend", "這週末去健行", "Thank you, but I'll pass.", "謝謝，不過我就不了。"], ["have a drink after class", "下課後喝一杯", "No problem, I'm in.", "沒問題，我去。"], ["eat dinner tomorrow night", "明晚吃晚餐", "I guess I can make it.", "我應該可以。"], ["go jogging tomorrow morning", "明天早上去慢跑", "Thank you, but I can't. Maybe next time.", "謝謝，不過我不行，下次吧。"], ["hang out this weekend", "這週末出去玩", "Sounds fun! Count me in.", "聽起來很好玩！算我一份。"]] },
+    { name: "經驗", q: "Have you ever tried ___?", qzh: "你試過＿嗎？", a: "",
+      fills: [["traveling solo", "一個人旅行", "Not yet, but I want to.", "還沒，但我想試試。"], ["meditation", "冥想", "Yes, I have. It helps me sleep.", "試過，它幫助我睡覺。"], ["camping", "露營", "Yes, once. It was fun.", "試過一次，很好玩。"], ["white noise", "白噪音", "No, I haven't. Does it help?", "沒有，有用嗎？"], ["congee for breakfast", "早餐吃粥", "Yes, I eat it every weekend.", "有，我每個週末都吃。"]] }
   ],
 
   // 片語：老師教的好用片語（片語頁、片語卡）
@@ -462,30 +453,26 @@ window.LESSONS = [
   // 圈的不到 10 個時，幫她補選的（和圈的字、會話、主題題目有關）
   picked: ["return", "fitting room"],
 
-  // 句型：整課的句型都放進來，App 每天抽 3 組練習
+  // 句型（替換練習）
   patterns: [
-    { en: "Can I try this one on?", zh: "我可以試穿這件嗎？",
-      ex: [["Can I try this one on?", "我可以試穿這件嗎？"], ["Sure! The fitting room is right over there.", "當然！試衣間就在那邊。"], ["Can I try these shoes on?", "我可以試穿這雙鞋嗎？"]] },
-    { en: "Do you prefer A or B?", zh: "你比較喜歡 A 還是 B？",
-      ex: [["Do you prefer something casual or more formal?", "你喜歡休閒一點還是正式一點的？"], ["Something casual. I like casual style.", "休閒一點的，我喜歡休閒風。"], ["Do you prefer physical stores or online shops?", "你比較喜歡實體店還是網購？"]] },
-    { en: "It depends on…", zh: "要看…（看情況）",
-      ex: [["Do you mind second-hand goods?", "你介意二手商品嗎？"], ["It depends on the condition.", "要看狀況。"], ["It depends on the product.", "要看是什麼商品。"]] },
-    { en: "Do you like to wear ___?", zh: "你喜歡穿＿嗎？",
-      ex: [["Do you like to wear T-shirts?", "你喜歡穿 T 恤嗎？"], ["Yes, I do. I like to wear white T-shirts.", "喜歡，我喜歡穿白 T。"], ["Do you like to wear a coat in winter?", "冬天你喜歡穿大衣嗎？"]] },
-    { en: "I like to wear ___ when I go out.", zh: "我出門喜歡穿＿。",
-      ex: [["I like to wear a suit jacket and pants when I go out.", "我出門喜歡穿西裝外套配褲子。"], ["I like to wear sporty shoes when I travel.", "旅行時我喜歡穿運動鞋。"]] },
-    { en: "What size do you usually wear?", zh: "你通常穿幾號？",
-      ex: [["What size do you usually wear?", "你通常穿幾號？"], ["I usually wear a medium.", "我通常穿 M。"], ["Do you have this in a smaller size?", "這件有小一號的嗎？"]] },
-    { en: "How much is it? / What does it cost?", zh: "這個多少錢？",
-      ex: [["How much is this jacket?", "這件夾克多少錢？"], ["It's NT$1,200.", "新台幣 1,200 元。"], ["Do you have anything for less than that?", "有便宜一點的嗎？"]] },
-    { en: "Are you looking for anything in particular?", zh: "你有特別在找什麼嗎？",
-      ex: [["Are you looking for anything in particular today?", "今天有特別在找什麼嗎？"], ["Yes, I'm looking for a new jacket.", "有，我在找一件新夾克。"], ["No, I'm just looking around.", "沒有，我先隨便看看。"]] },
-    { en: "Have you ever returned anything?", zh: "你有退過貨嗎？",
-      ex: [["Have you ever returned anything?", "你有退過貨嗎？"], ["Yes, I have. The shirt was too small.", "有，那件襯衫太小了。"], ["Have you ever bought clothes online?", "你有在網路上買過衣服嗎？"]] },
-    { en: "Where do you usually go shopping?", zh: "你通常去哪裡買東西？",
-      ex: [["Where do you usually go shopping?", "你通常去哪裡買東西？"], ["I usually shop online, but I buy coats in physical stores.", "我通常網購，但大衣在實體店買。"], ["I like to go shopping at Uniqlo.", "我喜歡去 Uniqlo 買。"]] },
-    { en: "Do you have any favorite dressing styles?", zh: "你有喜歡的穿搭風格嗎？",
-      ex: [["Do you have any favorite dressing styles?", "你有喜歡的穿搭風格嗎？"], ["I like casual style. I keep it simple.", "我喜歡休閒風，穿得簡單。"], ["For a gathering, I wear formal style.", "聚會時我會穿正式一點。"]] }
+    { name: "喜歡穿", q: "Do you like to wear ___?", qzh: "你喜歡穿＿嗎？", a: "Yes, I like to wear ___.", azh: "喜歡，我喜歡穿＿。",
+      fills: [["T-shirts", "T 恤"], ["hoodies", "帽 T"], ["jeans", "牛仔褲"], ["sneakers", "球鞋"], ["a coat in winter", "冬天穿大衣"], ["black and white clothes", "黑白色的衣服"], ["high heels", "高跟鞋", "Not really. They hurt my feet.", "不太喜歡，穿了腳痛。"]] },
+    { name: "出門穿", q: "What do you like to wear when you go out?", qzh: "你出門喜歡穿什麼？", a: "I like to wear ___.", azh: "我喜歡穿＿。",
+      fills: [["a suit jacket and pants", "西裝外套配褲子"], ["a hoodie and jeans", "帽 T 配牛仔褲"], ["a dress", "洋裝"], ["sporty shoes", "運動鞋"], ["a down jacket", "羽絨衣"], ["a trench coat", "風衣"]] },
+    { name: "試穿", q: "Can I try ___ on?", qzh: "我可以試穿＿嗎？", a: "Sure! The fitting room is right over there.", azh: "當然！試衣間就在那邊。",
+      fills: [["this one", "這件"], ["these jeans", "這件牛仔褲"], ["this coat", "這件大衣"], ["this skirt", "這件裙子"], ["these shoes", "這雙鞋", "Sure! Here you go.", "當然，給你。"]] },
+    { name: "比較喜歡", q: "Do you prefer ___?", qzh: "你比較喜歡＿？", a: "",
+      fills: [["something casual or more formal", "休閒還是正式", "Something casual.", "休閒一點的。"], ["physical stores or online shops", "實體店還是網購", "Physical stores. I can try things on.", "實體店，可以試穿。"], ["cotton or linen", "棉還是亞麻", "Cotton, please.", "棉的，謝謝。"], ["plain or striped", "素色還是條紋", "Plain. I keep it simple.", "素色，我喜歡簡單。"], ["sneakers or boots", "球鞋還是靴子", "Sneakers. They're comfortable.", "球鞋，比較舒服。"]] },
+    { name: "多少錢", q: "How much is ___?", qzh: "＿多少錢？", a: "",
+      fills: [["this jacket", "這件夾克", "It's $30.99.", "30.99 元。"], ["this hoodie", "這件帽 T", "It's $40.25.", "40.25 元。"], ["this scarf", "這條圍巾", "It's $25.55.", "25.55 元。"], ["this down jacket", "這件羽絨衣", "It's $140. Wow, that's expensive!", "140 元。哇，好貴！"], ["this skirt", "這件裙子", "It's $30.50.", "30.50 元。"]] },
+    { name: "有沒有", q: "Do you have this in ___?", qzh: "這件有＿嗎？", a: "Let me check. Yes, here you go.", azh: "我看一下。有，給你。",
+      fills: [["a smaller size", "小一號"], ["a bigger size", "大一號"], ["medium", "M 號"], ["black", "黑色"], ["another color", "別的顏色", "Sorry, it only comes in one color.", "抱歉，只有一個顏色。"]] },
+    { name: "經驗", q: "Have you ever ___?", qzh: "你曾經＿嗎？", a: "",
+      fills: [["returned anything", "退過貨", "Yes, I have. It was too small.", "有，太小了。"], ["bought clothes online", "網購衣服", "Yes, many times.", "有，很多次。"], ["bought second-hand goods", "買二手貨", "It depends on the condition.", "要看狀況。"], ["worn high heels all day", "整天穿高跟鞋", "Yes. My feet hurt so much!", "有，腳超痛！"]] },
+    { name: "去哪買", q: "Where do you usually go shopping?", qzh: "你通常去哪裡買東西？", a: "I usually go shopping ___.", azh: "我通常＿買東西。",
+      fills: [["at Uniqlo", "在 Uniqlo"], ["at outlets", "在 Outlet"], ["at department stores", "在百貨公司"], ["online", "在網路上"], ["at shopping malls", "在購物中心"]] },
+    { name: "風格", q: "What kind of style do you like?", qzh: "你喜歡什麼風格？", a: "I like ___.", azh: "我喜歡＿。",
+      fills: [["casual style", "休閒風"], ["formal style", "正式風"], ["sporty style", "運動風"], ["retro style", "復古風"], ["Dopamine style", "多巴胺穿搭"], ["a low-key style", "低調的風格"]] }
   ],
 
   // 片語：老師教的好用片語

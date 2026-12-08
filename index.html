@@ -303,7 +303,16 @@ function lessonSentences(l){
   (l.patterns||[]).forEach((p,pi)=> p.ex.forEach((e,ei)=> out.push({id:l.id+'|p|'+pi+'|'+ei, lesson:l.id, set:'句型', en:e[0], zh:e[1], exEn:'', exZh:'', note:p.en})));
   return out;
 }
-function allItems(){ let a=[]; allLessons().forEach(l=> a = a.concat(activeWords(l), lessonSentences(l))); return a; }
+function lessonPhrases(l){ return (l.phrases||[]).map(w=>({id:l.id+'|ph|'+w[0], lesson:l.id, set:'片語', en:w[0], zh:w[1], exEn:w[2]||'', exZh:w[3]||'', note:w[4]||'', more:(l.meanings||{})[w[0]]||''})); }
+// 每天抽 3 組句型（照日期輪流，整課每組都會輪到）
+const DAY_PATTERNS = 3;
+function dayPatternIdx(l){
+  const n=(l.patterns||[]).length; if(n<=DAY_PATTERNS) return [...Array(n).keys()];
+  const day=Math.floor((new Date(today()+'T00:00') - new Date(l.date+'T00:00'))/864e5);
+  const start=((day*DAY_PATTERNS)%n+n)%n; return [0,1,2].map(i=>(start+i)%n);
+}
+function todaySentences(l){ const idx=dayPatternIdx(l); return lessonSentences(l).filter(x=>idx.includes(+x.id.split('|')[2])); }
+function allItems(){ let a=[]; allLessons().forEach(l=> a = a.concat(activeWords(l), lessonSentences(l), lessonPhrases(l))); return a; }
 
 // 間隔複習：等級 0 新、1 不熟、2 還好、3 會了
 const GAP = {1:0, 2:2, 3:6};
@@ -535,7 +544,7 @@ function viewHome(){
       <div class="no">${no}</div><div class="grow">
       <div class="cap2" style="letter-spacing:1.6px">${+mm}/${+dd}</div>
       <h3>${esc(l.title)}</h3>
-      <div class="muted">${esc(l.titleZh||'')}・${ws.length} 單字・${(l.patterns||[]).length} 句型・${(l.topics||[]).length} 題</div>
+      <div class="muted">${esc(l.titleZh||'')}・${ws.length} 單字・${(l.phrases||[]).length} 片語・${(l.patterns||[]).length} 句型</div>
       <div class="progress g" style="margin:8px 0 0;height:6px"><i style="width:${ws.length?Math.round(done/ws.length*100):0}%"></i></div>
     </div><span class="muted">›</span></div>`;
   });
@@ -609,7 +618,7 @@ function viewStamps(){
 }
 
 // ============ 課程頁 ============
-const TABS = [['vocab','單字'],['pattern','句型'],['dialogue','會話'],['topic','主題練習'],['test','測驗']];
+const TABS = [['vocab','單字'],['phrase','片語'],['pattern','句型'],['dialogue','會話'],['test','測驗']];
 function viewLesson(){
   const l = getLesson(R.id); if (!l) return go({view:'home'});
   const asc = allLessons().slice().reverse(), no=String(asc.indexOf(l)+1).padStart(2,'0');
@@ -620,10 +629,9 @@ function viewLesson(){
   if (R.tab==='vocab') h += tabVocab(l);
   if (R.tab==='pattern') h += tabPattern(l);
   if (R.tab==='dialogue') h += tabDialogue(l);
-  if (R.tab==='topic') h += tabTopic(l);
+  if (R.tab==='phrase') h += tabPhrase(l);
   if (R.tab==='test') h += tabTest(l);
   $app.innerHTML = h;
-  if (R.tab==='topic') bindTopic(l);
 }
 
 function tabVocab(l){
@@ -672,16 +680,49 @@ function addWord(id){
   (S.custom[id]=S.custom[id]||[]).push([en,zh,ex,'']); save(); render(); toast('已加入');
 }
 
-function tabPattern(l){
-  let h = `<button class="btn block" style="margin-bottom:16px" onclick="startCards('${l.id}','pattern')">句子跟讀卡（${lessonSentences(l).length} 句）</button>`;
-  (l.patterns||[]).forEach(p=>{
-    h += `<div class="card">
+function patCard(p){
+  return `<div class="card">
       <div class="pat">${esc(p.en)}</div><div class="zh">${esc(p.zh)}</div>
       ${p.note?`<div class="muted" style="margin-top:4px;color:var(--gold)">${esc(p.note)}</div>`:''}
       ${p.ex.map(e=>`<div class="ex row"><div class="grow"><span class="en-s">${esc(e[0])}</span><div class="zh">${esc(e[1])}</div></div>${spkBtn(e[0])}${spkBtn(e[0],1)}</div>`).join('')}
     </div>`;
-  });
+}
+function tabPattern(l){
+  const idx=dayPatternIdx(l), all=l.patterns||[];
+  let h = `<div class="card hero" style="margin-top:4px">
+      <div class="row"><b class="grow" style="font-size:17px">今天的 3 組句型</b><span class="chip2">共 ${all.length} 組</span></div>
+      <div class="muted" style="margin:2px 0 12px">每天自動換 3 組，整課的句型都會輪到。</div>
+      <button class="btn block" onclick="startCards('${l.id}','pattern')">句子練習（${todaySentences(l).length} 句）</button>
+    </div>`;
+  idx.forEach(i=> h += patCard(all[i]));
+  const rest = all.map((p,i)=>[p,i]).filter(x=>!idx.includes(x[1]));
+  if (rest.length) h += `<details style="margin-top:18px"><summary class="cap2" style="padding:6px 0">All patterns · 其他句型（${rest.length} 組）</summary><div style="margin-top:10px">${rest.map(x=>patCard(x[0])).join('')}</div></details>`;
   return h;
+}
+
+// ---- 片語 ----
+function tabPhrase(l){
+  const list=lessonPhrases(l);
+  if (!list.length) return `<div class="card"><div class="muted">這一課還沒有片語。</div></div>`;
+  const good=list.filter(w=>(S.srs[w.id]||{}).lv>=2).length;
+  let h = `<div class="card hero" style="margin-top:4px">
+      <div class="row"><b class="grow" style="font-size:17px">這週 ${list.length} 個片語</b><span class="chip2">記得 ${good} / ${list.length}</span></div>
+      <div class="progress g" style="margin:10px 0 12px"><i style="width:${good/list.length*100}%"></i></div>
+      <button class="btn block" onclick="startCards('${l.id}','phrase')">片語卡練習</button>
+    </div>
+    <div class="row" style="margin:16px 0 6px"><span class="cap2 grow">Phrases · 片語</span><button class="link" onclick="toggleEx()">${R.showEx?'收起例句':'展開例句'}</button></div>
+    <div class="card" style="padding:2px 16px">`;
+  list.forEach(w=>{
+    const lv=(S.srs[w.id]||{}).lv||0;
+    h += `<div class="word">${spkBtn(w.en)}
+      <div class="grow" onclick="this.querySelector('.ex')&&this.querySelector('.ex').toggleAttribute('hidden')">
+        <div class="en"><span class="dot lv${lv}"></span>${esc(w.en)}</div>
+        <div class="zh">${esc(w.zh)}</div>
+        ${w.more?`<div class="more"><span class="more-l">其他意思</span>${esc(w.more)}</div>`:''}
+        ${w.exEn?`<div class="ex" ${R.showEx?'':'hidden'}><div class="row"><div class="grow"><span class="en-s">${esc(w.exEn)}</span><div class="zh">${esc(w.exZh)}</div></div>${spkBtn(w.exEn)}${spkBtn(w.exEn,1)}</div></div>`:''}
+      </div></div>`;
+  });
+  return h + `</div>`;
 }
 
 // ---- 會話 ----
@@ -791,7 +832,7 @@ function tabTest(l){
 let C=null;
 function startCards(id, kind, items){
   const l = id && getLesson(id);
-  let list = items || (kind==='pattern' ? lessonSentences(l) : activeWords(l));
+  let list = items || (kind==='pattern' ? todaySentences(l) : kind==='phrase' ? lessonPhrases(l) : activeWords(l));
   C = {list: items?list:shuffle(list), i:0, pick:null, opts:{}, right:0, back:R, kind, combo:0, best:0};
   go({view:'cards'});
 }
@@ -811,7 +852,8 @@ function viewCards(){
   if (!C.opts[C.i]){
     const isSent = w.id.includes('|p|');
     const L = getLesson(w.lesson);
-    let big = isSent ? allLessons().flatMap(lessonSentences) : allLessons().flatMap(lessonWords);
+    const isPh = w.id.includes('|ph|');
+    let big = isSent ? allLessons().flatMap(lessonSentences) : isPh ? allLessons().flatMap(lessonPhrases) : allLessons().flatMap(lessonWords);
     big = big.filter(x=>x.zh!==w.zh);
     const same = shuffle(big.filter(x=>x.set===w.set && x.lesson===w.lesson));
     const rest = shuffle(big.filter(x=>!(x.set===w.set && x.lesson===w.lesson)));

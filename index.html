@@ -723,7 +723,8 @@ async function pickFill(lid, pi, fi){
   S.patSeen=S.patSeen||{}; S.patSeen[key+'|'+fi]=true; save();
   const el=document.getElementById('pc-'+pi); if(el) el.outerHTML=patCard(l,pi);
   const x=fillSent(l.patterns[pi], l.patterns[pi].fills[fi]);
-  await speak(x.qEn); if(x.aEn && (R.sel||{})[key]===fi){ await new Promise(r=>setTimeout(r,250)); speak(x.aEn,{queue:true,alt:true}); }
+  // 只念有換詞的那一句：問句有空格就念問句，否則念回答
+  const p=l.patterns[pi]; speak(p.q.includes('___') ? x.qEn : (x.aEn||x.qEn));
 }
 function tabPattern(l){
   const idx=dayPatternIdx(l), all=l.patterns||[];

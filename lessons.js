@@ -10,15 +10,15 @@ window.LESSONS = [
 
   vocabSets: [
     { name: "生活補充", words: [
-      ["kindergarten", "幼稚園", "My son goes to kindergarten.", "我兒子讀幼稚園。", "唸 [ˈkɪndərˌɡɑrtn]"],
+      ["kindergarten", "幼稚園", "My son goes to kindergarten.", "我兒子讀幼稚園。", "[ˈkɪndərˌɡɑrtn]"],
       ["drop off", "送（小孩）去", "I drop off my son at kindergarten at 8.", "我八點送兒子去幼稚園。"],
       ["pick up", "接（小孩）", "I pick up my son at 4 p.m.", "我下午四點接兒子。", "接送小孩：drop off and pick up my son"]
     ]},
     { name: "娛樂・影音", words: [
       ["binge-watch", "追劇（一次看很多集）", "I like to binge-watch TV series on weekends.", "我週末喜歡追劇。", "binge (v./n.) 一次做很多"],
       ["TV series", "影集", "I'm watching a Korean TV series now.", "我現在在看一部韓國影集。"],
-      ["reality show", "實境秀", "Do you like to watch reality shows?", "你喜歡看實境秀嗎？", "reality 唸 [rɪˈæləti]"],
-      ["variety show", "綜藝節目", "Variety shows make me laugh.", "綜藝節目讓我很開心。", "variety 唸 [vəˈraɪəti]"],
+      ["reality show", "實境秀", "Do you like to watch reality shows?", "你喜歡看實境秀嗎？", "[rɪˈæləti]"],
+      ["variety show", "綜藝節目", "Variety shows make me laugh.", "綜藝節目讓我很開心。", "[vəˈraɪəti]"],
       ["action movie", "動作片", "My son loves action movies.", "我兒子很愛動作片。"],
       ["horror movie", "恐怖片", "I don't watch horror movies at night.", "我晚上不看恐怖片。"],
       ["romantic movie", "愛情片", "Romantic movies are good for a rainy day.", "下雨天很適合看愛情片。"],
@@ -144,6 +144,26 @@ window.LESSONS = [
       fills: [["watch a movie", "看電影", "Sure, count me in!", "好啊，算我一份！"], ["practice English", "練英文", "I'm in!", "我加入！"], ["go hiking this weekend", "這週末去健行", "Thank you, but I'll pass.", "謝謝，不過我就不了。"], ["have a drink after class", "下課後喝一杯", "No problem, I'm in.", "沒問題，我去。"], ["eat dinner tomorrow night", "明晚吃晚餐", "I guess I can make it.", "我應該可以。"], ["go jogging tomorrow morning", "明天早上去慢跑", "Thank you, but I can't. Maybe next time.", "謝謝，不過我不行，下次吧。"], ["hang out this weekend", "這週末出去玩", "Sounds fun! Count me in.", "聽起來很好玩！算我一份。"]] },
     { name: "經驗", q: "Have you ever tried ___?", qzh: "你試過＿嗎？", a: "",
       fills: [["traveling solo", "一個人旅行", "Not yet, but I want to.", "還沒，但我想試試。"], ["meditation", "冥想", "Yes, I have. It helps me sleep.", "試過，它幫助我睡覺。"], ["camping", "露營", "Yes, once. It was fun.", "試過一次，很好玩。"], ["white noise", "白噪音", "No, I haven't. Does it help?", "沒有，有用嗎？"], ["congee for breakfast", "早餐吃粥", "Yes, I eat it every weekend.", "有，我每個週末都吃。"]] }
+  ],
+
+  // 字根字首字尾：拆解這課的單字。parts 的類型：pre＝字首、root＝字根、suf＝字尾、word＝完整單字
+  // for＝這個拆解對應到哪個課程單字（單字卡上會顯示）；more＝同一個字首／字根／字尾的其他常見字
+  roots: [
+    { word: "unboxing", for: ["unboxing video"], parts: [["un-", "pre", "相反、打開"], ["box", "word", "盒子"], ["-ing", "suf", "動作（名詞）"]], meaning: "把盒子打開 → 開箱", more: [["untie", "解開"], ["unlock", "解鎖"], ["unhappy", "不開心"]] },
+    { word: "entertainment", for: ["entertainment"], parts: [["enter-", "pre", "在…之間（inter）"], ["tain", "root", "握住、抓住"], ["-ment", "suf", "名詞：…的事物"]], meaning: "抓住大家注意力的事 → 娛樂", more: [["maintain", "維持"], ["contain", "包含"], ["movement", "動作"]] },
+    { word: "reality", for: ["reality show"], parts: [["real", "word", "真實的"], ["-ity", "suf", "名詞：…的性質"]], meaning: "真實的狀態 → 現實", more: [["activity", "活動"], ["ability", "能力"], ["immunity", "免疫力"]] },
+    { word: "variety", for: ["variety show"], parts: [["vari", "root", "變化"], ["-ety", "suf", "名詞"]], meaning: "很多變化 → 多樣、綜藝", more: [["various", "各式各樣的"], ["vary", "變化"]] },
+    { word: "prequel / sequel", for: ["prequel", "sequel"], parts: [["pre-", "pre", "之前"], ["sequ", "root", "跟隨"], ["-el", "suf", "名詞"]], meaning: "跟在前面的 → 前傳；跟在後面的 → 續集", more: [["preview", "預告、預覽"], ["prepare", "準備"], ["sequence", "順序"]] },
+    { word: "subscribe", for: ["subscribe"], parts: [["sub-", "pre", "在下面"], ["scribe", "root", "寫"]], meaning: "在下面簽名 → 訂閱", more: [["subway", "地鐵"], ["describe", "描述"], ["prescription", "處方籤"]] },
+    { word: "immunity", for: ["immunity", "immune system"], parts: [["im-", "pre", "不、免除"], ["mun", "root", "責任、負擔"], ["-ity", "suf", "名詞"]], meaning: "免除負擔 → 免疫（力）", more: [["impossible", "不可能的"], ["immature", "不成熟的"]] },
+    { word: "delivery", for: ["food delivery"], parts: [["de-", "pre", "離開、往下"], ["liver", "root", "釋放、交出"], ["-y", "suf", "名詞"]], meaning: "交出去 → 送貨、外送", more: [["deliver", "遞送"], ["depart", "出發、離開"]] },
+    { word: "meditation", for: ["do meditation"], parts: [["medit", "root", "思考、沉思"], ["-ation", "suf", "名詞：…的動作"]], meaning: "沉思這件事 → 冥想", more: [["invitation", "邀請"], ["education", "教育"]] },
+    { word: "heritage", for: ["heritage"], parts: [["herit", "root", "繼承"], ["-age", "suf", "名詞：…的東西"]], meaning: "繼承下來的東西 → 遺產", more: [["inherit", "繼承"], ["package", "包裹"]] },
+    { word: "historical", for: ["heritage"], parts: [["history", "word", "歷史"], ["-ical", "suf", "形容詞：…的"]], meaning: "跟歷史有關的", more: [["musical", "音樂的"], ["medical", "醫療的"]] },
+    { word: "outdoor / indoor", for: ["outdoor activities", "indoor activities"], parts: [["out-", "pre", "外面"], ["in-", "pre", "裡面"], ["door", "word", "門"]], meaning: "門外 → 戶外；門內 → 室內", more: [["outside", "外面"], ["outlet", "暢貨中心、插座"], ["income", "收入"]] },
+    { word: "kindergarten", for: ["kindergarten"], parts: [["kinder", "root", "孩子（德文）"], ["garten", "root", "花園（德文）"]], meaning: "孩子的花園 → 幼稚園", more: [["garden", "花園"]] },
+    { word: "solo", for: ["traveling solo"], parts: [["sol", "root", "單獨、唯一"]], meaning: "一個人的", more: [["sole", "唯一的"], ["solitude", "獨處"]] },
+    { word: "romantic", for: ["romantic movie"], parts: [["romance", "word", "浪漫、愛情故事"], ["-tic", "suf", "形容詞：…的"]], meaning: "浪漫的、愛情的", more: [["fantastic", "很棒的"], ["dramatic", "戲劇性的"]] }
   ],
 
   // 片語：老師教的好用片語（片語頁、片語卡）
@@ -473,6 +493,23 @@ window.LESSONS = [
       fills: [["at Uniqlo", "在 Uniqlo"], ["at outlets", "在 Outlet"], ["at department stores", "在百貨公司"], ["online", "在網路上"], ["at shopping malls", "在購物中心"]] },
     { name: "風格", q: "What kind of style do you like?", qzh: "你喜歡什麼風格？", a: "I like ___.", azh: "我喜歡＿。",
       fills: [["casual style", "休閒風"], ["formal style", "正式風"], ["sporty style", "運動風"], ["retro style", "復古風"], ["Dopamine style", "多巴胺穿搭"], ["a low-key style", "低調的風格"]] }
+  ],
+
+  // 字根字首字尾
+  roots: [
+    { word: "oversized", for: ["oversized", "oversized T-shirt"], parts: [["over-", "pre", "超過"], ["size", "word", "尺寸"], ["-d", "suf", "形容詞"]], meaning: "超過尺寸 → 寬大的", more: [["overtime", "加班"], ["overweight", "過重"], ["overseas", "海外"]] },
+    { word: "sleeveless", for: ["tank top"], parts: [["sleeve", "word", "袖子"], ["-less", "suf", "沒有…的"]], meaning: "沒有袖子的 → 無袖", more: [["careless", "粗心的"], ["endless", "無止盡的"], ["homeless", "無家可歸的"]] },
+    { word: "untied", for: ["shoelaces"], parts: [["un-", "pre", "相反、解開"], ["tie", "word", "綁"], ["-d", "suf", "形容詞（被…的）"]], meaning: "綁的相反 → 鬆開的", more: [["unzip", "拉開拉鍊"], ["unlock", "解鎖"], ["unhappy", "不開心"]] },
+    { word: "expensive", for: ["expensive"], parts: [["ex-", "pre", "出去"], ["pens", "root", "付錢、秤重"], ["-ive", "suf", "形容詞"]], meaning: "要付出很多錢的 → 貴的", more: [["expense", "開銷"], ["pension", "退休金"]] },
+    { word: "physical", for: ["physical store"], parts: [["physic", "root", "自然、身體"], ["-al", "suf", "形容詞：…的"]], meaning: "實體的、身體的", more: [["natural", "自然的"], ["personal", "個人的"]] },
+    { word: "formal / informal", for: ["formal style"], parts: [["in-", "pre", "不"], ["form", "word", "形式"], ["-al", "suf", "形容詞"]], meaning: "照形式的 → 正式；不照形式 → 非正式", more: [["normal", "正常的"], ["uniform", "制服（uni- 一個＋form）"]] },
+    { word: "casual", for: ["casual style"], parts: [["cas", "root", "落下、碰巧發生"], ["-ual", "suf", "形容詞"]], meaning: "碰巧的 → 隨意的、休閒的", more: [["case", "情況"], ["usual", "平常的"]] },
+    { word: "arrival", for: ["new arrivals"], parts: [["arrive", "word", "到達"], ["-al", "suf", "名詞"]], meaning: "到達這件事 → 新到的貨", more: [["survival", "生存"], ["approval", "同意"]] },
+    { word: "department", for: ["department store"], parts: [["de-", "pre", "分開"], ["part", "root", "部分"], ["-ment", "suf", "名詞"]], meaning: "分成一部分一部分 → 部門、百貨公司", more: [["apartment", "公寓"], ["partner", "夥伴"]] },
+    { word: "synthetic", for: ["faux leather"], parts: [["syn-", "pre", "一起"], ["thet", "root", "放"], ["-ic", "suf", "形容詞"]], meaning: "放在一起做成的 → 合成的", more: [["sympathy", "同情（sym- 一起＋感覺）"], ["system", "系統"]] },
+    { word: "relieved", for: ["relieved and relaxed"], parts: [["re-", "pre", "再、回"], ["liev", "root", "輕"], ["-ed", "suf", "形容詞（感到…的）"]], meaning: "又變輕了 → 鬆一口氣的", more: [["relax", "放鬆（re-＋lax 鬆）"], ["return", "回來"]] },
+    { word: "classic / classical", for: ["classic"], parts: [["class", "word", "等級"], ["-ic / -ical", "suf", "形容詞"]], meaning: "最高等級的 → 經典的；classical 是古典的", more: [["basic", "基本的"], ["musical", "音樂的"]] },
+    { word: "comfortable", for: [], parts: [["com-", "pre", "一起"], ["fort", "root", "力量、強"], ["-able", "suf", "能夠…的"]], meaning: "能給你力量的 → 舒服的", more: [["washable", "可水洗的"], ["enjoyable", "令人愉快的"]] }
   ],
 
   // 片語：老師教的好用片語

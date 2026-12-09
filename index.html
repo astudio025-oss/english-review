@@ -150,6 +150,20 @@ header.top .sub{font-size:14px;color:var(--sub)}
 .fill.seen span::after{content:" ✓";color:var(--g-ink);font-weight:800}
 .fill.on{background:var(--y);border-color:var(--y-d);box-shadow:0 2px 0 var(--y-d)}
 .fill.on small{color:#6e5320}
+.parts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 6px}
+.part{display:inline-flex;flex-direction:column;padding:6px 10px;border-radius:10px;border:1px solid transparent;line-height:1.2}
+.part b{font:700 16px var(--serif)}
+.part small{font-size:11px;margin-top:2px}
+.part.pre{background:var(--ts);color:var(--t-ink);border-color:#efc3b4}
+.part.root{background:var(--is);color:var(--i);border-color:#c9d0ec}
+.part.suf{background:var(--gs);color:var(--g-ink);border-color:#bcd8c8}
+.part.word{background:#f5efe3;color:var(--ink);border-color:var(--line)}
+.plus{color:var(--sub);font-weight:700}
+.r-mean{font-size:16px;font-weight:700;margin-top:4px}
+.fam{display:flex;flex-wrap:wrap;gap:7px}
+.famw{display:flex;flex-direction:column;align-items:flex-start;padding:6px 10px;border-radius:10px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 0 #ece3d2;font-size:14px;line-height:1.25}
+.famw span{font-family:var(--serif);font-weight:700}
+.famw small{font-size:12px;color:var(--sub)}
 .fb{border-radius:14px;padding:11px 14px;font-weight:800;margin:2px 0 4px}
 .fb.ok{background:var(--gs);color:var(--g-ink)}
 .fb.bad{background:var(--ts);color:var(--t-ink)}
@@ -639,7 +653,7 @@ function viewStamps(){
 }
 
 // ============ 課程頁 ============
-const TABS = [['vocab','單字'],['phrase','片語'],['pattern','句型'],['dialogue','會話'],['test','測驗']];
+const TABS = [['vocab','單字'],['phrase','片語'],['root','字根'],['pattern','句型'],['dialogue','會話'],['test','測驗']];
 function viewLesson(){
   const l = getLesson(R.id); if (!l) return go({view:'home'});
   const asc = allLessons().slice().reverse(), no=String(asc.indexOf(l)+1).padStart(2,'0');
@@ -651,6 +665,7 @@ function viewLesson(){
   if (R.tab==='pattern') h += tabPattern(l);
   if (R.tab==='dialogue') h += tabDialogue(l);
   if (R.tab==='phrase') h += tabPhrase(l);
+  if (R.tab==='root') h += tabRoot(l);
   if (R.tab==='read') h += tabRead(l);
   if (R.tab==='test') h += tabTest(l);
   $app.innerHTML = h;
@@ -683,6 +698,7 @@ function tabVocab(l){
         <div class="zh">${esc(w.zh)}</div>
         ${w.note?`<div class="note">${esc(w.note)}</div>`:''}
         ${w.more?`<div class="more"><span class="more-l">其他意思</span>${esc(w.more)}</div>`:''}
+        ${rootLine(w.en)}
         ${w.exEn?`<div class="ex" ${R.showEx?'':'hidden'}><div class="row"><div class="grow"><span class="en-s">${esc(w.exEn)}</span><div class="zh">${esc(w.exZh)}</div></div>${spkBtn(w.exEn)}${spkBtn(w.exEn,1)}</div></div>`:''}
       </div></div>`;
   });
@@ -763,6 +779,30 @@ async function readAll(){
     await new Promise(x=>setTimeout(x,350));
   }
   stopAll();
+}
+
+// ---- 字根字首字尾 ----
+const PART_LABEL={pre:'字首',root:'字根',suf:'字尾',word:'單字'};
+function partChips(r){ return r.parts.map(p=>`<span class="part ${p[1]}"><b>${esc(p[0])}</b><small>${PART_LABEL[p[1]]}・${esc(p[2])}</small></span>`).join('<span class="plus">＋</span>'); }
+function rootsFor(en){ const l=allLessons().find(x=>(x.roots||[]).some(r=>(r.for||[]).includes(en))); return l?(l.roots||[]).filter(r=>(r.for||[]).includes(en)):[]; }
+function rootLine(en){ const rs=rootsFor(en); if(!rs.length) return ''; return rs.map(r=>`<div class="more"><span class="more-l" style="background:#e8f1ec;color:var(--g-ink)">字根</span>${r.parts.map(p=>esc(p[0])+'（'+esc(p[2])+'）').join(' ＋ ')} → ${esc(r.meaning)}</div>`).join(''); }
+function tabRoot(l){
+  const rs=l.roots||[];
+  if(!rs.length) return `<div class="card"><div class="muted">這一課還沒有字根整理。</div></div>`;
+  let h = `<div class="card hero" style="margin-top:4px">
+      <b style="font-size:17px">用字根字首字尾記單字</b>
+      <div class="muted" style="margin:4px 0 10px">把單字拆開來看，記一個字首，就能猜出一整串字。</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><span class="part pre"><b>字首</b><small>加在前面</small></span><span class="part root"><b>字根</b><small>核心意思</small></span><span class="part suf"><b>字尾</b><small>決定詞性</small></span></div>
+    </div>`;
+  rs.forEach(r=>{
+    h += `<div class="card">
+      <div class="row"><div class="grow en" style="font-size:21px">${esc(r.word)}</div>${spkBtn(r.word.split(' / ')[0])}</div>
+      <div class="parts">${partChips(r)}</div>
+      <div class="r-mean">＝ ${esc(r.meaning)}</div>
+      ${(r.more||[]).length?`<div class="cap2" style="margin:10px 0 6px">同一家族的字</div><div class="fam">${r.more.map(m=>`<button class="famw" data-say="${esc(m[0].split('（')[0])}"><span>${esc(m[0])}</span><small>${esc(m[1])}</small></button>`).join('')}</div>`:''}
+    </div>`;
+  });
+  return h;
 }
 
 // ---- 片語 ----
@@ -938,6 +978,7 @@ function viewCards(){
       <div class="row" style="justify-content:center">${spkBtn(w.en)}${spkBtn(w.en,1)}</div>
       ${done&&w.note?`<div class="muted" style="color:var(--gold);margin-top:10px">${esc(w.note)}</div>`:''}
       ${done&&w.more?`<div class="more"><span class="more-l">其他意思</span>${esc(w.more)}</div>`:''}
+      ${done?rootLine(w.en):''}
       ${done&&w.exEn?`<div class="ex" style="text-align:left;width:100%;margin-top:12px"><div class="row"><div class="grow"><span class="en-s">${esc(w.exEn)}</span><div class="zh">${esc(w.exZh)}</div></div>${spkBtn(w.exEn)}${spkBtn(w.exEn,1)}</div></div>`:''}
     </div>
     ${done?`<div class="fb ${ok?'ok':'bad'}">${ok?'✓ 答對了！':'✗ 答錯了，正確答案是「'+esc(w.zh)+'」'}</div>`:'<div class="muted" style="margin:-2px 0 4px">選出正確的中文意思</div>'}
